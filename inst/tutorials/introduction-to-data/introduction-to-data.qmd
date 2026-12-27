@@ -30,7 +30,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers Chapter 1: Introduction to Data from [*Introductory Statistics with Randomization and Simulation*](https://www.openintro.org/book/isrs/) (1st edition) by David M Diez, Christopher D Barr, and Mine Çetinkaya-Rundel. You will learn how randomized experiments differ from observational studies, how data matrices organize cases and variables, how robust statistics and logarithmic transformations handle strong skew, and how contingency tables reveal associations between categorical variables.
+This tutorial covers Chapter 1: Introduction to Data from [*Introductory Statistics with Randomization and Simulation*](https://www.openintro.org/book/isrs/) (1st edition) by David M Diez, Christopher D Barr, and Mine Çetinkaya-Rundel. You will learn how experiments differ from observational studies, and how to summarize numerical and categorical data. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -101,7 +101,7 @@ library(usdata)
 
 ## Experiments, data matrices, and numerical summaries
 
-Stents are small mesh tubes placed inside narrow or weak arteries to assist in patient recovery after cardiac events. This section examines the stent stroke experiment alongside a sample of 50 incoming emails in `email50` to study experimental design, variable types, robust summaries, and data transformations.
+Stents are small mesh tubes placed inside narrow or weak arteries to assist in patient recovery after cardiac events. This section looks at an experiment on stents, then at a sample of 50 emails, `email50`.
 
 ### Exercise 1
 
@@ -129,7 +129,7 @@ stent365
 
 ###
 
-When researchers split individuals into groups and assign a treatment to each group to investigate a causal connection, they conduct an *experiment*. Each of the 451 rows in `stent365` represents one volunteer patient, with `group` and `outcome` both recorded as *categorical* variables.
+Researchers who assign treatments to groups of individuals to look for a causal connection are conducting an *experiment*. Each of the 451 rows in `stent365` is one patient, and both `group` and `outcome` are *categorical* variables.
 
 ### Exercise 2
 
@@ -167,11 +167,11 @@ Source:
 
 ###
 
-Checking package documentation against the primary study is an essential audit step: the 2011 SAMMPRIS trial actually recorded outcomes 30 days and 365 days after *enrollment*, not after a prior stroke. Both groups received identical medical management (medications, risk-factor management, and lifestyle support), so the *control group* provides a clean baseline for measuring the impact of stents in the *treatment group*.
+The trial recorded outcomes 30 and 365 days after *enrollment*, not after a stroke as the help page says. Both groups received the same medical care, so the *control group* gives a clean baseline for the *treatment group*.
 
 ### Exercise 3
 
-Replace the code in that chunk so that it stacks `stent30` and `stent365` into one table with a `time` column labeled `"0-30 days"` and `"0-365 days"`, and calculates the patient count, stroke count, and stroke proportion for every combination of `time` and `group`. Render.
+Replace the code in that chunk so that it combines `stent30` and `stent365` into one table and shows, for each time period and `group`, the number of patients, the number of strokes, and the proportion with a stroke. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -179,7 +179,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: experiments-data-matrices-and-numerical-summaries-3
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it stacks stent30 and stent365 into one table with a time column labeled \"0-30 days\" and \"0-365 days\", and calculates the patient count, stroke count, and stroke proportion for every combination of time and group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it combines stent30 and stent365 into one table and shows, for each time period and group, the number of patients, the number of strokes, and the proportion with a stroke. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -201,11 +201,11 @@ bind_rows(`0-30 days` = stent30, `0-365 days` = stent365, .id = "time") |>
 
 ###
 
-A *summary statistic* is a single number summarizing a large amount of data. Contrary to what doctors hoped, randomly assigning 224 patients to stents and 227 to control produced higher stroke proportions in the stent group at both 30 days (14.7% versus 5.7%) and 365 days (20.1% versus 12.3%).
+A *summary statistic* is a single number that summarizes a large amount of data. Contrary to what doctors hoped, the stent group had a higher stroke proportion in both periods, 20.1% versus 12.3% after 365 days.
 
 ### Exercise 4
 
-Replace the code in that chunk so that it reshapes those stroke proportions to put `control` and `treatment` in separate columns for each `time` window, and adds `difference` (`treatment - control`) and `ratio` (`treatment / control`). Render.
+Change the code so that it shows one row for each time period, with the control and treatment stroke proportions side by side, plus their difference and their ratio. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -213,7 +213,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: experiments-data-matrices-and-numerical-summaries-4
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it reshapes those stroke proportions to put control and treatment in separate columns for each time window, and adds difference (treatment - control) and ratio (treatment / control). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Change the code so that it shows one row for each time period, with the control and treatment stroke proportions side by side, plus their difference and their ratio. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -235,11 +235,11 @@ bind_rows(`0-30 days` = stent30, `0-365 days` = stent365, .id = "time") |>
 
 ###
 
-When patients do not know which treatment they received, a study is *blind* (often achieved with a fake treatment called a *placebo*), and when doctors also do not know, it is *double-blind*. Surgical trials rarely use a *sham surgery* because cutting into control patients adds risk, yet random assignment and *replication* across 451 patients still isolated an unmistakable 9.0-percentage-point jump in 30-day stroke risk (2.57 times the control rate).
+Random assignment and *replication* across 451 patients make this result convincing. After 30 days, the stent group's stroke rate was 2.57 times the control group's.
 
 ### Exercise 5
 
-Turn to `email50`, a random sample of 50 emails received in 2012. Replace the code in that chunk so that it selects `spam`, `num_char`, `line_breaks`, `format`, and `number` from `email50`. Render.
+Turn to `email50`, a random sample of 50 emails received in 2012. Replace the code in that chunk so that it shows only the `spam`, `num_char`, `line_breaks`, `format`, and `number` columns. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -247,7 +247,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: experiments-data-matrices-and-numerical-summaries-5
 #| echo: false
 learnr2::question(
-  "Turn to email50, a random sample of 50 emails received in 2012. Replace the code in that chunk so that it selects spam, num_char, line_breaks, format, and number from email50. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Turn to email50, a random sample of 50 emails received in 2012. Replace the code in that chunk so that it shows only the spam, num_char, line_breaks, format, and number columns. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -264,11 +264,11 @@ email50 |>
 
 ###
 
-This table is a *data matrix*: each row represents a single email (*case* or *observational unit*), and each column represents a *variable*. The first email is not spam (`0`), contains 21.7 thousand characters (`num_char`, a *continuous* numerical variable) and 551 `line_breaks` (a *discrete* numerical variable), uses HTML formatting (`1`), and contains only `"small"` numbers (an *ordinal* categorical variable with levels `none`, `small`, and `big`).
+This table is a *data matrix*, in which each row is one email, called a *case*, and each column is a *variable*. `num_char` is a *continuous* numerical variable, `line_breaks` is a *discrete* one, and `number` is an *ordinal* categorical variable.
 
 ### Exercise 6
 
-Replace the code in that chunk so that it summarizes `num_char` in `email50` with its mean, standard deviation, median, interquartile range (`IQR`), minimum, and maximum. Render.
+Replace the code in that chunk so that it summarizes `num_char` with its mean, standard deviation, median, interquartile range, minimum, and maximum. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -276,7 +276,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: experiments-data-matrices-and-numerical-summaries-6
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it summarizes num_char in email50 with its mean, standard deviation, median, interquartile range (IQR), minimum, and maximum. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it summarizes num_char with its mean, standard deviation, median, interquartile range, minimum, and maximum. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -300,11 +300,11 @@ email50 |>
 
 ###
 
-The mean of `num_char` (11.6 thousand characters) sits well above the *median* (6.89 thousand) because `num_char` is strongly *right skewed*, trailing off to a maximum *outlier* of 64.4 thousand characters. The *standard deviation* ($s = 13.1$ thousand, the square root of the sample *variance* $s^2$) measures typical distance from the mean, whereas the *interquartile range* ($\text{IQR} = Q_3 - Q_1 = 12.9$ thousand) spans the middle 50% of the data.
+The mean of `num_char`, 11.6 thousand characters, sits well above the *median*, 6.89 thousand, because the variable is strongly *right skewed*. A few very long emails pull the mean up but barely move the median.
 
 ### Exercise 7
 
-Test how sensitive those four statistics are to the largest observation, reproducing the chapter's robustness experiment. Replace the code in that chunk so that it stacks three versions of `email50` labeled `"original"`, `"drop_max"` (removing the largest `num_char` row), and `"move_to_150"` (replacing the largest `num_char` value with `150`), and computes `median`, `iqr`, `mean`, and `sd` of `num_char` for each `scenario`. Render.
+Replace the code in that chunk so that it computes the median, IQR, mean, and standard deviation of `num_char` three ways: for all of `email50`, without the longest email, and with the longest email's `num_char` changed to 150. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -312,7 +312,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: experiments-data-matrices-and-numerical-summaries-7
 #| echo: false
 learnr2::question(
-  "Test how sensitive those four statistics are to the largest observation, reproducing the chapter's robustness experiment. Replace the code in that chunk so that it stacks three versions of email50 labeled \"original\", \"drop_max\" (removing the largest num_char row), and \"move_to_150\" (replacing the largest num_char value with 150), and computes median, iqr, mean, and sd of num_char for each scenario. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it computes the median, IQR, mean, and standard deviation of num_char three ways: for all of email50, without the longest email, and with the longest email's num_char changed to 150. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -341,11 +341,11 @@ bind_rows(
 
 ###
 
-Moving the longest email from 64.4 thousand to 150 thousand characters leaves the median (6.89) and IQR (12.9) completely unchanged while inflating the mean to 13.3 and jumping the standard deviation from 13.1 to 22.4. Because extreme observations have little effect on the median and IQR, they are called *robust estimates*.
+Moving the longest email to 150 thousand characters leaves the median and IQR unchanged but raises the standard deviation from 13.1 to 22.4. Statistics that extreme observations barely affect, like the median and IQR, are called *robust*.
 
 ### Exercise 8
 
-Check how many observations in `email50` fall within 1 and 2 standard deviations of the mean of `num_char`. Replace the code in that chunk so that it computes the proportion of emails in `email50` within 1 standard deviation of the mean and within 2 standard deviations of the mean. Render.
+Replace the code in that chunk so that it computes the proportion of emails whose `num_char` is within 1 standard deviation of the mean, and the proportion within 2 standard deviations. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -353,7 +353,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: experiments-data-matrices-and-numerical-summaries-8
 #| echo: false
 learnr2::question(
-  "Check how many observations in email50 fall within 1 and 2 standard deviations of the mean of num_char. Replace the code in that chunk so that it computes the proportion of emails in email50 within 1 standard deviation of the mean and within 2 standard deviations of the mean. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it computes the proportion of emails whose num_char is within 1 standard deviation of the mean, and the proportion within 2 standard deviations. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -373,11 +373,11 @@ email50 |>
 
 ###
 
-Usually about 70% of observations fall within 1 standard deviation of the mean and about 95% within 2 standard deviations, yet strong right skew bunches 82% of `email50` (41 of 50 emails) within 1 standard deviation. Shape (*unimodal*, *bimodal*, or *multimodal*, and *symmetric* versus skewed) is therefore essential context alongside center and spread.
+Usually about 70% of observations fall within 1 standard deviation of the mean, but the strong right skew puts 82% of `email50` there. A distribution's shape, symmetric or skewed, matters as much as its center and spread.
 
 ### Exercise 9
 
-Compare HTML (`format == "1"`) and plain-text (`format == "0"`) emails in `email50`. Replace the code in that chunk so that it computes the count, median `num_char`, and median `line_breaks` for each `format` in `email50`. Render.
+Replace the code in that chunk so that it shows, for each `format`, the number of emails and the median `num_char` and `line_breaks`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -385,7 +385,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: experiments-data-matrices-and-numerical-summaries-9
 #| echo: false
 learnr2::question(
-  "Compare HTML (format == \"1\") and plain-text (format == \"0\") emails in email50. Replace the code in that chunk so that it computes the count, median num_char, and median line_breaks for each format in email50. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it shows, for each format, the number of emails and the median num_char and line_breaks. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -407,11 +407,11 @@ email50 |>
 
 ###
 
-The 37 HTML emails in `email50` have a median of 10.4 thousand characters and 242 line breaks, more than four times the median length of the 13 plain-text emails (1.84 thousand characters and 46 line breaks). HTML tags and embedded tables add substantial markup even to brief messages.
+HTML emails have a median length of 10.4 thousand characters, more than four times the 1.84 thousand of plain-text emails. HTML tags and embedded tables add markup even to brief messages.
 
 ### Exercise 10
 
-Replace the code in that chunk with a scatterplot of `line_breaks` on the y-axis against `num_char` on the x-axis for `email50`. Render.
+Replace the code in that chunk with a scatterplot of `line_breaks` against `num_char`. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -419,7 +419,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: experiments-data-matrices-and-numerical-summaries-10
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk with a scatterplot of line_breaks on the y-axis against num_char on the x-axis for email50. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a scatterplot of line_breaks against num_char. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -440,11 +440,11 @@ email50 |>
 
 ###
 
-*Scatterplots* study the relationship between two numerical variables, revealing a strong *positive association* here: emails with more characters also have more line breaks. Because most observations cluster near zero while a few outliers stretch past 40 thousand characters, the raw scale compresses the lower-left corner where most emails sit.
+A *scatterplot* shows the relationship between two numerical variables, and this one shows a strong *positive association*. Most emails crowd into the lower-left corner because a few long ones stretch the scale.
 
 ### Exercise 11
 
-Apply a logarithmic transformation to both axes to unpack the clustered lower-left corner, and color points by email format. Replace the code in that chunk so that it labels `format` as `"HTML"` (`"1"`) and `"Plain Text"` (`"0"`), plots `line_breaks` against `num_char` colored by format, uses base-10 logarithmic scales on both axes (formatting `num_char` in actual character counts by multiplying `num_char` by `1000` first, with comma labels on both axes), and adds a title, human-readable axis and legend labels, a subtitle stating the main finding, and a source caption, using a minimal theme. Render.
+Improve the plot. Put both axes on a log scale, color the points by `format`, and show `num_char` as characters rather than thousands. Add a title, a subtitle that states the main finding, a caption, and clear labels. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -452,7 +452,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: experiments-data-matrices-and-numerical-summaries-11
 #| echo: false
 learnr2::question(
-  "Apply a logarithmic transformation to both axes to unpack the clustered lower-left corner, and color points by email format. Replace the code in that chunk so that it labels format as \"HTML\" (\"1\") and \"Plain Text\" (\"0\"), plots line_breaks against num_char colored by format, uses base-10 logarithmic scales on both axes (formatting num_char in actual character counts by multiplying num_char by 1000 first, with comma labels on both axes), and adds a title, human-readable axis and legend labels, a subtitle stating the main finding, and a source caption, using a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Put both axes on a log scale, color the points by format, and show num_char as characters rather than thousands. Add a title, a subtitle that states the main finding, a caption, and clear labels. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -488,9 +488,34 @@ email50 |>
 
 ###
 
-A *transformation* rescales data using a function such as the logarithm so strongly skewed variables spread out evenly and nonlinear trends straighten for modeling. On log-log axes, plain-text emails cluster in the shorter lower-left half while HTML emails extend steadily up to 64,401 characters.
+A *transformation*, such as taking the logarithm, spreads out strongly skewed data and can straighten a curved trend. On log scales the emails form a tight upward band, with plain-text emails mostly in the lower left.
 
 ### Exercise 12
+
+Describe what this graphic shows.
+
+```{r}
+#| label: experiments-data-matrices-and-numerical-summaries-12
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic plots line breaks against characters for 50 emails, with both axes on a log scale. The points form a tight upward band, so longer emails have more line breaks, and HTML emails dominate the upper end.
+
+###
+
+Two variables with a *positive association* rise together. With a *negative association*, one falls as the other rises.
+
+### Exercise 13
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -501,7 +526,7 @@ Explore stent experiment and email50 summaries
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: experiments-data-matrices-and-numerical-summaries-12
+#| label: experiments-data-matrices-and-numerical-summaries-13
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Explore stent experiment and email50 summaries In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -523,7 +548,7 @@ When researchers suspect an outside characteristic influences the outcome in an 
 
 ## Observational studies, sampling, and categorical data
 
-Researchers perform an *observational study* when they monitor how data arise without assigning treatments. This section explores US counties in `county`, random sampling strategies on 2010 Major League Baseball salaries in `mlb`, and two-way contingency tables across all 3,921 emails in `email`.
+Researchers perform an *observational study* when they monitor how data arise without assigning treatments. This section looks at US counties, samples of baseball salaries, and tables of 3,921 emails.
 
 ### Exercise 1
 
@@ -551,11 +576,11 @@ county
 
 ###
 
-Each research question targets a *population*, whereas a *sample* such as `email50` is a small subset of cases. Covering 3,142 US counties, `county` combines *retrospective* census counts collected after events occurred with *prospective* local records gathered as events unfolded.
+Each research question targets a *population*, while a *sample*, such as `email50`, is a small subset of its cases. Each of the 3,142 rows of `county` is one US county.
 
 ### Exercise 2
 
-Compare county household income and homeownership across counties whose population grew from 2000 to 2010 (`pop2010 > pop2000`) versus counties with no population gain, mirroring Section 1.7.5 of the chapter. Replace the code in that chunk so that it drops rows of `county` missing `pop2000`, `pop2010`, `median_hh_income`, `homeownership`, or `multi_unit`, creates `pop_gain` (`"Gain"` when `pop2010 > pop2000`, else `"No gain"`), and summarizes county count, median `median_hh_income`, mean `homeownership`, and mean `multi_unit` by `pop_gain`. Render.
+Replace the code in that chunk so that it compares counties whose population grew from 2000 to 2010 with those that did not, showing the number of counties, median `median_hh_income`, and mean `homeownership` and `multi_unit` for each group. Leave out counties with missing values. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -563,7 +588,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: observational-studies-sampling-and-categorical-data-2
 #| echo: false
 learnr2::question(
-  "Compare county household income and homeownership across counties whose population grew from 2000 to 2010 (pop2010 > pop2000) versus counties with no population gain, mirroring Section 1.7.5 of the chapter. Replace the code in that chunk so that it drops rows of county missing pop2000, pop2010, median_hh_income, homeownership, or multi_unit, creates pop_gain (\"Gain\" when pop2010 > pop2000, else \"No gain\"), and summarizes county count, median median_hh_income, mean homeownership, and mean multi_unit by pop_gain. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it compares counties whose population grew from 2000 to 2010 with those that did not, showing the number of counties, median median_hh_income, and mean homeownership and multi_unit for each group. Leave out counties with missing values. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -588,11 +613,11 @@ county |>
 
 ###
 
-The 2,039 counties that gained population from 2000 to 2010 have higher median household income (\$49,828 versus \$45,486) and a larger share of multi-unit housing (13.6% versus 10.1%), alongside slightly lower homeownership (72.6% versus 74.6%). Because `county` is observational, urbanization and land values act as *confounding variables* correlated with both multi-unit apartments (`explanatory`) and homeownership (`response`), so association does not imply causation.
+Counties that gained population have a higher median household income, \$49,828 versus \$45,486. Because `county` is observational, a *confounding variable* such as urbanization could explain such differences, so association does not imply causation.
 
 ### Exercise 3
 
-Test the chapter's baseball sampling designs on `mlb`, which records 2010 salaries (in thousands of dollars) for all 828 Major League Baseball players across 30 teams. Replace the code in that chunk so that it computes the full population count, number of teams, mean `salary`, and median `salary` in `mlb`. Render.
+Turn to `mlb`, the 2010 salaries, in thousands of dollars, of all 828 Major League Baseball players. Replace the code in that chunk so that it shows the number of players, the number of teams, and the mean and median `salary`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -600,7 +625,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: observational-studies-sampling-and-categorical-data-3
 #| echo: false
 learnr2::question(
-  "Test the chapter's baseball sampling designs on mlb, which records 2010 salaries (in thousands of dollars) for all 828 Major League Baseball players across 30 teams. Replace the code in that chunk so that it computes the full population count, number of teams, mean salary, and median salary in mlb. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Turn to mlb, the 2010 salaries, in thousands of dollars, of all 828 Major League Baseball players. Replace the code in that chunk so that it shows the number of players, the number of teams, and the mean and median salary. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -622,11 +647,11 @@ mlb |>
 
 ###
 
-Across all 828 MLB players in 2010, extreme star contracts pull the mean salary (\$3,282 thousand, or \$3.28 million) to triple the median salary (\$1,094 thousand). Relying on one star contract would be *anecdotal evidence*, whereas picking easily accessible players or suffering heavy survey *non-response* introduces *bias* so a sample is no longer *representative*.
+Star contracts pull the mean salary, \$3,282 thousand, to triple the median, \$1,094 thousand. A sample of easily reached players, or one with heavy *non-response*, has *bias* and no longer represents the population.
 
 ### Exercise 4
 
-Compare a *simple random sample* of 120 players against a *stratified sample* of 4 players from each of the 30 teams (`team` strata) and a *cluster sample* of all players on 4 randomly chosen teams, just as described in Section 1.4.2. Replace the code in that chunk so that it sets the random seed to `1` before each draw, builds those three samples from `mlb`, stacks them with a `design` label, and summarizes `players`, `teams`, `mean_salary`, and `median_salary` for each `design`. Render.
+Replace the code in that chunk so that it compares three samples from `mlb`, each drawn after setting the seed to 1: 120 random players, 4 random players from each team, and every player on 4 random teams. Show the same summaries for each. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -634,7 +659,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: observational-studies-sampling-and-categorical-data-4
 #| echo: false
 learnr2::question(
-  "Compare a simple random sample of 120 players against a stratified sample of 4 players from each of the 30 teams (team strata) and a cluster sample of all players on 4 randomly chosen teams, just as described in Section 1.4.2. Replace the code in that chunk so that it sets the random seed to 1 before each draw, builds those three samples from mlb, stacks them with a design label, and summarizes players, teams, mean_salary, and median_salary for each design. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it compares three samples from mlb, each drawn after setting the seed to 1: 120 random players, 4 random players from each team, and every player on 4 random teams. Show the same summaries for each. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -669,11 +694,11 @@ bind_rows(
 
 ###
 
-In *simple random sampling*, every player has an equal chance of selection (\$3,134 thousand mean), whereas *stratified sampling* guarantees 4 players from every high-payroll and low-payroll *stratum* (\$3,247 thousand mean, closest to the \$3,282 thousand population truth). *Cluster sampling* selects 4 whole teams (109 players, \$3,499 thousand mean), which cuts field-collection costs when clusters are internally diverse and similar to one another.
+The *stratified sample*, 4 players from every team, came closest to the population mean, \$3,247 thousand against \$3,282 thousand. A *cluster sample* of whole teams is cheaper to collect and works well when each cluster is diverse.
 
 ### Exercise 5
 
-Turn to the full `email` dataset of 3,921 incoming messages to investigate categorical summaries. Replace the code in that chunk so that it builds a frequency and relative-frequency table of `number` in `email`, showing `n` and `prop`. Render.
+Turn to `email`, all 3,921 incoming messages. Replace the code in that chunk so that it shows the count and the proportion of emails at each level of `number`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -681,7 +706,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: observational-studies-sampling-and-categorical-data-5
 #| echo: false
 learnr2::question(
-  "Turn to the full email dataset of 3,921 incoming messages to investigate categorical summaries. Replace the code in that chunk so that it builds a frequency and relative-frequency table of number in email, showing n and prop. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Turn to email, all 3,921 incoming messages. Replace the code in that chunk so that it shows the count and the proportion of emails at each level of number. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -699,11 +724,11 @@ email |>
 
 ###
 
-A one-variable count summary is a *frequency table*, and dividing by 3,921 turns it into a *relative frequency table*. Nearly three-quarters of incoming messages (`2,827`, or 72.1%) contain only small numbers under one million, while `"none"` (`549`, 14.0%) and `"big"` (`545`, 13.9%) have nearly identical shares that a pie chart could barely tell apart.
+A *frequency table* counts each level, and dividing by the total makes it a *relative frequency table*. Most messages, 72.1%, contain only small numbers.
 
 ### Exercise 6
 
-Build the chapter's two-way *contingency table* of `spam` and `number` in `email`. Replace the code in that chunk so that it labels `spam` as `"spam"` (`"1"`) and `"not spam"` (`"0"`), counts combinations of `spam_label` and `number`, and reshapes `number` across the columns. Render.
+Replace the code in that chunk so that it builds a contingency table of `spam` and `number`, with one row for spam and one for non-spam, and one column for each level of `number`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -711,7 +736,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: observational-studies-sampling-and-categorical-data-6
 #| echo: false
 learnr2::question(
-  "Build the chapter's two-way contingency table of spam and number in email. Replace the code in that chunk so that it labels spam as \"spam\" (\"1\") and \"not spam\" (\"0\"), counts combinations of spam_label and number, and reshapes number across the columns. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it builds a contingency table of spam and number, with one row for spam and one for non-spam, and one column for each level of number. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -730,11 +755,11 @@ email |>
 
 ###
 
-A *contingency table* summarizes counts for two categorical variables at once: 149 messages are both spam and contain no numbers, out of 367 spam messages (*row total*) and 549 no-number messages (*column total*).
+A *contingency table* summarizes two categorical variables at once. Of the 367 spam messages, 149 contain no numbers.
 
 ### Exercise 7
 
-Compute *row proportions* (the distribution of `number` within spam and within non-spam) to match Table 1.24 of the chapter. Replace the code in that chunk so that it computes the proportion of each `number` level within each `spam` group (`"spam"` versus `"not spam"`), and reshapes `number` across the columns. Render.
+Change the code so that each row shows proportions instead of counts: the distribution of `number` within spam and within non-spam messages. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -742,7 +767,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: observational-studies-sampling-and-categorical-data-7
 #| echo: false
 learnr2::question(
-  "Compute row proportions (the distribution of number within spam and within non-spam) to match Table 1.24 of the chapter. Replace the code in that chunk so that it computes the proportion of each number level within each spam group (\"spam\" versus \"not spam\"), and reshapes number across the columns. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Change the code so that each row shows proportions instead of counts: the distribution of number within spam and within non-spam messages. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -763,11 +788,11 @@ email |>
 
 ###
 
-*Row proportions* divide each cell by its row total: 40.6% (`149 / 367`) of spam messages contain no numbers, compared with only 11.3% (`400 / 3,554`) of non-spam messages. Big numbers appear at almost identical rates inside spam (13.6%) and regular mail (13.9%).
+*Row proportions* divide each cell by its row total. Among spam messages, 40.6% contain no numbers, compared with 11.3% of non-spam messages.
 
 ### Exercise 8
 
-For filtering incoming mail, *column proportions*—the spam rate within each `number` category—answer the operational question directly. Replace the code in that chunk so that for each level of `number` in `email`, it calculates total emails `n`, spam count, and spam proportion (`spam == "1"`). Render.
+Replace the code in that chunk so that it shows, for each level of `number`, the number of emails, the number of spam emails, and the proportion that are spam. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -775,7 +800,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: observational-studies-sampling-and-categorical-data-8
 #| echo: false
 learnr2::question(
-  "For filtering incoming mail, column proportions—the spam rate within each number category—answer the operational question directly. Replace the code in that chunk so that for each level of number in email, it calculates total emails n, spam count, and spam proportion (spam == \"1\"). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it shows, for each level of number, the number of emails, the number of spam emails, and the proportion that are spam. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -797,19 +822,44 @@ email |>
 
 ###
 
-Row and column proportions are not interchangeable: among emails with no numbers, 27.1% (`149 / 549`) are spam, more than four times the 5.94% spam rate among emails with small numbers (`168 / 2,827`) and nearly triple the 9.17% rate for big numbers (`50 / 545`). Because the spam proportion shifts sharply across the levels of `number`, the two variables are *associated* (or *dependent*) rather than *independent*.
+Among emails with no numbers, 27.1% are spam, more than four times the 5.94% rate among emails with small numbers. Because the spam rate changes across the levels of `number`, the two variables are *associated*, not *independent*.
 
 ### Exercise 9
 
-Check whether combining `format` (HTML versus plain text) with `number` sharpens that signal, extending Example 1.43 of the chapter. Replace the code in that chunk so that it labels `format` as `"HTML"` (`"1"`) and `"Plain Text"` (`"0"`), and computes `n`, `spam_count`, and `spam_prop` for every combination of `number` and `email_format` in `email`, sorted from highest `spam_prop` to lowest. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+In your own words, what does it mean for two variables to be associated?
 
 ```{r}
 #| label: observational-studies-sampling-and-categorical-data-9
 #| echo: false
 learnr2::question(
-  "Check whether combining format (HTML versus plain text) with number sharpens that signal, extending Example 1.43 of the chapter. Replace the code in that chunk so that it labels format as \"HTML\" (\"1\") and \"Plain Text\" (\"0\"), and computes n, spam_count, and spam_prop for every combination of number and email_format in email, sorted from highest spam_prop to lowest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In your own words, what does it mean for two variables to be associated?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+Two variables are associated when the distribution of one changes across the levels of the other. Here, the spam rate changes sharply across the levels of `number`.
+
+###
+
+An association in observational data, like `email`, does not show that one variable causes the other. Causal conclusions need a randomized experiment, like the stent trial.
+
+### Exercise 10
+
+Change the code so that it shows the same three numbers for every combination of `number` and `format`, sorted from the highest spam proportion to the lowest. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: observational-studies-sampling-and-categorical-data-10
+#| echo: false
+learnr2::question(
+  "Change the code so that it shows the same three numbers for every combination of number and format, sorted from the highest spam proportion to the lowest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -818,7 +868,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: observational-studies-sampling-and-categorical-data-9-answer
+#| label: observational-studies-sampling-and-categorical-data-10-answer
 #| echo: true
 email |>
   mutate(email_format = if_else(format == "1", "HTML", "Plain Text")) |>
@@ -833,19 +883,19 @@ email |>
 
 ###
 
-Plain-text emails are spam 17.5% of the time overall versus 5.8% for HTML emails, and combining both variables exposes a dramatic interaction: 31.3% of plain-text emails with no numbers and 26.2% of plain-text emails with big numbers are spam, compared with just 4.6% of HTML emails with small numbers.
+Combining the two variables sharpens the signal. Of plain-text emails with no numbers, 31.3% are spam, compared with 4.6% of HTML emails with small numbers.
 
-### Exercise 10
+### Exercise 11
 
-Replace the code in that chunk with a standardized segmented bar plot showing the proportion of `spam` and non-spam messages within each `number` category, faceted by `format` (`"HTML"` and `"Plain Text"`). Render.
+Replace the code in that chunk with a standardized segmented bar plot of `spam` within each level of `number`, with one panel for each `format`. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: observational-studies-sampling-and-categorical-data-10
+#| label: observational-studies-sampling-and-categorical-data-11
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk with a standardized segmented bar plot showing the proportion of spam and non-spam messages within each number category, faceted by format (\"HTML\" and \"Plain Text\"). Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a standardized segmented bar plot of spam within each level of number, with one panel for each format. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -856,7 +906,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: observational-studies-sampling-and-categorical-data-10-answer
+#| label: observational-studies-sampling-and-categorical-data-11-answer
 #| echo: true
 #| fig-alt: "Faceted standardized segmented bar plot of spam versus non-spam proportions across number categories (none, small, big) in two panels for HTML and Plain Text emails. Spam accounts for the largest share in the none category in both panels and is markedly higher across Plain Text bars, especially none (over 30%) and big (over 25%)."
 email |>
@@ -871,19 +921,19 @@ email |>
 
 ###
 
-A standardized *segmented bar plot* converts raw counts to column proportions so rare categories like `none` (`549` messages) and `big` (`545` messages) can be compared directly on the same vertical scale as `small` (`2,827` messages). A *mosaic plot* encodes those differing sample sizes in the bar widths as well.
+A standardized *segmented bar plot* shows proportions, so the small `none` and `big` groups compare directly with the large `small` group. A *mosaic plot* also shows the group sizes, through the widths of its bars.
 
-### Exercise 11
+### Exercise 12
 
-Improve the plot by plotting the spam proportion directly for each `number` and `format` group so readers can read exact spam rates without visual subtraction. Capitalize the `number` categories (`"None"`, `"Small"`, `"Big"`), place side-by-side bars for `"Plain Text"` and `"HTML"`, format the y-axis as percentages, and label each bar with its percentage rounded to one decimal place. Add a title, human-readable axis and legend labels, a subtitle stating the main finding, and a caption with the data source and total email count. Use a minimal theme. Render.
+Improve the plot. Show the spam rate directly, with side-by-side bars for the two formats at each level of `number`, and label each bar with its percentage. Add a title, a subtitle that states the main finding, a caption, and clear labels. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: observational-studies-sampling-and-categorical-data-11
+#| label: observational-studies-sampling-and-categorical-data-12
 #| echo: false
 learnr2::question(
-  "Improve the plot by plotting the spam proportion directly for each number and format group so readers can read exact spam rates without visual subtraction. Capitalize the number categories (\"None\", \"Small\", \"Big\"), place side-by-side bars for \"Plain Text\" and \"HTML\", format the y-axis as percentages, and label each bar with its percentage rounded to one decimal place. Add a title, human-readable axis and legend labels, a subtitle stating the main finding, and a caption with the data source and total email count. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Show the spam rate directly, with side-by-side bars for the two formats at each level of number, and label each bar with its percentage. Add a title, a subtitle that states the main finding, a caption, and clear labels. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -894,7 +944,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: observational-studies-sampling-and-categorical-data-11-answer
+#| label: observational-studies-sampling-and-categorical-data-12-answer
 #| echo: true
 #| fig-alt: "Grouped bar chart of spam percentages across number size categories (None, Small, Big) for HTML and Plain Text emails among 3,921 messages. Plain-text messages carry far higher spam rates in every category, peaking at 31.3% when no numbers appear and 26.2% when big numbers appear, compared with 4.6% to 5.2% for HTML messages containing numbers."
 email |>
@@ -928,13 +978,38 @@ email |>
 
 ###
 
-Even in the riskiest bucket—plain-text messages containing no numbers—more than two-thirds of messages (68.7%) are legitimate mail, so two categorical features alone cannot filter spam without blocking real correspondence. Chapter 6 combines ten email indicators in a logistic regression model to sharpen those probabilities.
+Even in the riskiest group, plain-text emails with no numbers, 68.7% of messages are legitimate. Two variables alone cannot filter spam without blocking real mail.
+
+### Exercise 13
+
+Describe what this graphic shows.
+
+```{r}
+#| label: observational-studies-sampling-and-categorical-data-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the percent of emails that are spam at each level of `number`, for plain-text and HTML emails. Plain-text emails are spam far more often, peaking at 31.3% when they contain no numbers.
+
+###
+
+A good graphic puts the comparison that matters side by side. Here, each pair of bars compares plain-text and HTML emails at the same level of `number`.
 
 ## Summary
 
-This tutorial covered Chapter 1: Introduction to Data from [*Introductory Statistics with Randomization and Simulation*](https://www.openintro.org/book/isrs/) (1st edition) by David M Diez, Christopher D Barr, and Mine Çetinkaya-Rundel. You have learned how randomized experiments differ from observational studies, how data matrices organize cases and variables, how robust statistics and logarithmic transformations handle strong skew, and how contingency tables reveal associations between categorical variables.
+This tutorial covered Chapter 1: Introduction to Data from [*Introductory Statistics with Randomization and Simulation*](https://www.openintro.org/book/isrs/) (1st edition) by David M Diez, Christopher D Barr, and Mine Çetinkaya-Rundel. You have learned how experiments differ from observational studies, and how to summarize numerical and categorical data.
 
-For the clinical report behind the stent experiment, read Chimowitz et al.'s 2011 [SAMMPRIS trial](https://doi.org/10.1056/NEJMoa1105335) in the *New England Journal of Medicine*. For modern tidyverse workflows on rectangular data matrices, read [Chapter 3: Data transformation](https://r4ds.hadley.nz/data-transform.html) of *R for Data Science* by Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund.
+For the stent experiment itself, read Chimowitz et al.'s 2011 [SAMMPRIS trial](https://doi.org/10.1056/NEJMoa1105335) report. For more on working with data in R, read [Chapter 3: Data transformation](https://r4ds.hadley.nz/data-transform.html) of *R for Data Science*.
 
 Many sentences in this tutorial come from the chapter, used under the book's [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
 
@@ -960,7 +1035,7 @@ Your answer should look like `https://github.com/your-github-username/introducti
 
 ###
 
-Your analysis combines a log-transformed numerical exploration of `email50` with a two-variable categorical breakdown of all 3,921 messages in `email`.
+A random sample, like `email50`, lets you generalize to the population it was drawn from. A convenience sample does not.
 
 ### Exercise 2
 

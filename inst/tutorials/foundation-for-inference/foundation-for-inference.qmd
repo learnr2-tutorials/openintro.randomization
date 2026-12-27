@@ -29,7 +29,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers Chapter 2: Foundation for Inference from [*Introductory Statistics with Randomization and Simulation*](https://www.openintro.org/book/isrs/) (1st edition) by David M Diez, Christopher D Barr, and Mine Çetinkaya-Rundel. You will learn how randomization permutation tests and parametric simulations evaluate null hypotheses, how Type 1 and Type 2 errors and two-sided p-values work, when the Central Limit Theorem justifies a normal approximation, and how confidence intervals capture population parameters.
+This tutorial covers Chapter 2: Foundation for Inference from [*Introductory Statistics with Randomization and Simulation*](https://www.openintro.org/book/isrs/) (1st edition) by David M Diez, Christopher D Barr, and Mine Çetinkaya-Rundel. You will learn to test a hypothesis by randomization and simulation, when a normal model is a good approximation, and what a confidence interval means. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -99,7 +99,7 @@ library(openintro)
 
 ## Randomization and hypothesis testing
 
-A *hypothesis test* evaluates two competing claims using data: a skeptical *null hypothesis* ($H_0$) of no difference or no effect, and an *alternative hypothesis* ($H_A$) representing a real effect. This section builds permutation tests by shuffling observed outcomes across groups in `gender_discrimination`, `opportunity_cost`, and `cpr`.
+A *hypothesis test* weighs a skeptical *null hypothesis*, $H_0$, of no effect against an *alternative hypothesis*, $H_A$. This section tests three experiments by shuffling their outcomes across groups.
 
 ### Exercise 1
 
@@ -127,7 +127,7 @@ gender_discrimination
 
 ###
 
-Each of the 48 rows in `gender_discrimination` records one male bank supervisor's promotion decision after reviewing an identical candidate personnel file randomly labeled either `male` or `female`.
+Each of the 48 rows is one bank supervisor's promotion decision on a personnel file. The files were identical except for the candidate's gender, which was assigned at random.
 
 ### Exercise 2
 
@@ -169,11 +169,11 @@ Source:
 
 ###
 
-Rosen and Jerdee conducted this randomized experiment in 1972 with 48 bank supervisors attending a management institute at the University of North Carolina. Because candidate gender was randomly assigned to otherwise identical files, a statistically significant gap can establish a causal effect of the gender label on promotion decisions.
+Rosen and Jerdee ran this experiment in 1972 with 48 bank supervisors. Because gender was randomly assigned to otherwise identical files, a large enough gap would show that the gender label itself changed decisions.
 
 ### Exercise 3
 
-Replace the code in that chunk so that it computes, for each `gender` in `gender_discrimination`, the file count `n`, the number `promoted`, and the promotion proportion `prop_promoted`. Render.
+Replace the code in that chunk so that it shows, for each `gender`, the number of files, the number promoted, and the proportion promoted. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -181,7 +181,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: randomization-and-hypothesis-testing-3
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it computes, for each gender in gender_discrimination, the file count n, the number promoted, and the promotion proportion prop_promoted. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it shows, for each gender, the number of files, the number promoted, and the proportion promoted. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -203,11 +203,11 @@ gender_discrimination |>
 
 ###
 
-Supervisors promoted 21 of 24 male files (87.5%) versus 14 of 24 female files (58.3%), giving a *point estimate* of the difference in promotion rates of $0.875 - 0.583 = 0.292$ (29.2 percentage points). Under $H_0$, `gender` and `decision` are independent and those 35 promotions would have happened regardless of how the 24 male and 24 female labels were dealt out.
+Supervisors promoted 87.5% of male files and 58.3% of female files, a *point estimate* of 0.292 for the difference. Under the *null hypothesis*, $H_0$, `gender` and `decision` are independent and this gap is due to chance.
 
 ### Exercise 4
 
-Simulate one physical card shuffle under $H_0$. Replace the code in that chunk so that it sets the random seed to `1`, randomly permutes the `decision` column of `gender_discrimination` into `sim_decision`, and computes the simulated promotion count and proportion by `gender`. Render.
+Simulate one shuffle under the null hypothesis. Replace the code in that chunk so that it sets the seed to 1, shuffles `decision` at random, and shows the number and proportion of shuffled promotions for each `gender`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -215,7 +215,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: randomization-and-hypothesis-testing-4
 #| echo: false
 learnr2::question(
-  "Simulate one physical card shuffle under H_0. Replace the code in that chunk so that it sets the random seed to 1, randomly permutes the decision column of gender_discrimination into sim_decision, and computes the simulated promotion count and proportion by gender. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Simulate one shuffle under the null hypothesis. Replace the code in that chunk so that it sets the seed to 1, shuffles decision at random, and shows the number and proportion of shuffled promotions for each gender. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -238,11 +238,11 @@ gender_discrimination |>
 
 ###
 
-In this single *randomization* (or *permutation*) shuffle where promotion is independent of gender by construction, 19 male files (79.2%) and 16 female files (66.7%) were promoted—a chance difference of 0.125, less than half the observed 0.292 gap.
+In this one *permutation*, gender and promotion are independent by construction. The chance difference is 0.125, less than half of the observed 0.292.
 
 ### Exercise 5
 
-One shuffle is not enough to map out chance variation. Replace the code in that chunk so that it sets the random seed to `1`, runs 1,000 random permutations of `gender_discrimination$decision`, records the simulated difference in promotion proportions (`male` minus `female`) for each permutation, and summarizes the mean simulated difference, standard deviation, and proportion of permutations at least as large as `21/24 - 14/24`. Render.
+Replace the code in that chunk so that it sets the seed to 1, shuffles `decision` 1,000 times, and finds the proportion of shuffles whose male minus female difference in promotion rates is at least the observed one. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -250,7 +250,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: randomization-and-hypothesis-testing-5
 #| echo: false
 learnr2::question(
-  "One shuffle is not enough to map out chance variation. Replace the code in that chunk so that it sets the random seed to 1, runs 1,000 random permutations of gender_discrimination$decision, records the simulated difference in promotion proportions (male minus female) for each permutation, and summarizes the mean simulated difference, standard deviation, and proportion of permutations at least as large as 21/24 - 14/24. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it sets the seed to 1, shuffles decision 1,000 times, and finds the proportion of shuffles whose male minus female difference in promotion rates is at least the observed one. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -280,11 +280,11 @@ tibble(rep = 1:1000) |>
 
 ###
 
-The *p-value* (0.026 here, matching the chapter's ~2% estimate) is the probability of observing a *test statistic* at least as favorable to $H_A$ as our observed data if $H_0$ were true. Because 0.026 falls below the $\alpha = 0.05$ *significance level*, the result is *statistically significant*, and we reject $H_0$ in favor of discrimination against female candidates.
+The *p-value*, 0.026, is the probability of a result at least as extreme as ours if $H_0$ were true. Because it is below the 0.05 *significance level*, we reject $H_0$.
 
 ### Exercise 6
 
-Examine the second randomization case study, `opportunity_cost`, where 150 college students decided whether to buy a \$14.99 DVD and the 75 treatment students were reminded that not buying keeps the \$14.99 for other purchases. Replace the code in that chunk so that it computes `n`, the count choosing `"not buy video"` (defined as a *success* in the chapter), and the proportion choosing `"not buy video"` for each `group` in `opportunity_cost`. Render.
+Turn to `opportunity_cost`, in which 150 students chose whether to buy a DVD. Replace the code in that chunk so that it shows, for each `group`, the number of students, the number who chose not to buy, and that proportion. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -292,7 +292,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: randomization-and-hypothesis-testing-6
 #| echo: false
 learnr2::question(
-  "Examine the second randomization case study, opportunity_cost, where 150 college students decided whether to buy a $14.99 DVD and the 75 treatment students were reminded that not buying keeps the $14.99 for other purchases. Replace the code in that chunk so that it computes n, the count choosing \"not buy video\" (defined as a success in the chapter), and the proportion choosing \"not buy video\" for each group in opportunity_cost. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Turn to opportunity_cost, in which 150 students chose whether to buy a DVD. Replace the code in that chunk so that it shows, for each group, the number of students, the number who chose not to buy, and that proportion. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -314,11 +314,11 @@ opportunity_cost |>
 
 ###
 
-Reminding students of opportunity cost raised the non-purchase rate from 25.3% (`19 / 75`) in the control group to 45.3% (`34 / 75`) in the treatment group, a point estimate of $\hat{p}_{\text{trmt}} - \hat{p}_{\text{ctrl}} = 0.200$ (20.0 percentage points). Just like a courtroom jury treating innocence as $H_0$, we ask whether a +20.0% gap could plausibly arise from random assignment alone.
+The treatment students were reminded that not buying keeps \$14.99 for other purchases. That reminder raised the non-purchase rate from 25.3% to 45.3%, a difference of 0.200.
 
 ### Exercise 7
 
-Run 1,000 randomization permutations on `opportunity_cost` with random seed `1`. Replace the code in that chunk so that it shuffles `opportunity_cost$decision` 1,000 times, computes the simulated difference (`treatment` minus `control`) in `"not buy video"` proportions, and summarizes the standard deviation of the *null distribution*, the one-sided right-tail proportion (`>= 0.20`), and the two-sided p-value (`2 *` the right tail). Render.
+Replace the code in that chunk so that it sets the seed to 1, shuffles `decision` 1,000 times, and finds the one-sided and two-sided p-values for the observed treatment minus control difference of 0.20. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -326,7 +326,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: randomization-and-hypothesis-testing-7
 #| echo: false
 learnr2::question(
-  "Run 1,000 randomization permutations on opportunity_cost with random seed 1. Replace the code in that chunk so that it shuffles opportunity_cost$decision 1,000 times, computes the simulated difference (treatment minus control) in \"not buy video\" proportions, and summarizes the standard deviation of the null distribution, the one-sided right-tail proportion (>= 0.20), and the two-sided p-value (2 * the right tail). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it sets the seed to 1, shuffles decision 1,000 times, and finds the one-sided and two-sided p-values for the observed treatment minus control difference of 0.20. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -355,11 +355,11 @@ tibble(rep = 1:1000) |>
 
 ###
 
-Both the one-sided tail (0.016) and the doubled two-sided p-value (0.032) sit well below $\alpha = 0.05$, providing statistically significant evidence that reminding students of alternative purchases causes thriftier behavior. Rejecting a true $H_0$ is a *Type 1 Error* (controlled at rate $\alpha$), whereas failing to reject a false $H_0$ is a *Type 2 Error*.
+The two-sided p-value, 0.032, is below 0.05, so we reject $H_0$. Rejecting a true $H_0$ is a *Type 1 Error*, while failing to reject a false $H_0$ is a *Type 2 Error*.
 
 ### Exercise 8
 
-Check why defaulting to a *two-sided hypothesis test* matters using `cpr`, an experiment testing blood thinners in 90 heart-attack patients who received CPR before hospital admission. Replace the code in that chunk so that it computes `n`, `survived` (`outcome == "survived"`), and `prop_survived` by `group` in `cpr`, followed by the observed difference (`treatment` minus `control`). Render.
+Turn to `cpr`, an experiment testing blood thinners in 90 patients who received CPR. Replace the code in that chunk so that it shows, for each `group`, the number of patients, the number who survived, the survival proportion, and the difference from the control group. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -367,7 +367,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: randomization-and-hypothesis-testing-8
 #| echo: false
 learnr2::question(
-  "Check why defaulting to a two-sided hypothesis test matters using cpr, an experiment testing blood thinners in 90 heart-attack patients who received CPR before hospital admission. Replace the code in that chunk so that it computes n, survived (outcome == \"survived\"), and prop_survived by group in cpr, followed by the observed difference (treatment minus control). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Turn to cpr, an experiment testing blood thinners in 90 patients who received CPR. Replace the code in that chunk so that it shows, for each group, the number of patients, the number who survived, the survival proportion, and the difference from the control group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -390,11 +390,11 @@ cpr |>
 
 ###
 
-Blood thinners can dissolve clots (helping survival) or worsen internal CPR bleeding (harming survival), so we must test $H_A: p_t - p_c \neq 0$ in both directions to avoid *confirmation bias*. Survival was 35.0% (`14 / 40`) with blood thinners versus 22.0% (`11 / 50`) in control, an observed difference of +0.130.
+Blood thinners could help survival by dissolving clots or hurt it through bleeding, so we use a *two-sided* test. Survival was 35.0% with blood thinners and 22.0% without, a difference of 0.130.
 
 ### Exercise 9
 
-Run 10,000 randomization permutations on `cpr` with random seed `1`, reproducing Figure 2.9 of the chapter. Replace the code in that chunk so that it permutes `cpr$outcome` 10,000 times, computes each simulated survival-rate difference (`treatment` minus `control`), and summarizes the right-tail area (`>= 0.13`) and the two-sided p-value (`2 *` the right tail). Render.
+Replace the code in that chunk so that it sets the seed to 1, shuffles `outcome` 10,000 times, and finds the right-tail and two-sided p-values for the observed difference of 0.13. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -402,7 +402,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: randomization-and-hypothesis-testing-9
 #| echo: false
 learnr2::question(
-  "Run 10,000 randomization permutations on cpr with random seed 1, reproducing Figure 2.9 of the chapter. Replace the code in that chunk so that it permutes cpr$outcome 10,000 times, computes each simulated survival-rate difference (treatment minus control), and summarizes the right-tail area (>= 0.13) and the two-sided p-value (2 * the right tail). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it sets the seed to 1, shuffles outcome 10,000 times, and finds the right-tail and two-sided p-values for the observed difference of 0.13. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -431,11 +431,11 @@ tibble(rep = 1:10000) |>
 
 ###
 
-The right tail is 0.128 and the two-sided p-value is 0.256, so we fail to reject $H_0$: a 13-percentage-point difference in 90 patients can easily arise by chance, though failing to reject $H_0$ does not prove blood thinners have zero effect. Switching from a two-sided test to a one-sided test after peeking at the data doubles the true Type 1 Error rate from 5% to 10%.
+The two-sided p-value is 0.256, so we fail to reject $H_0$. That does not prove blood thinners have no effect, only that a gap this size in 90 patients could easily arise by chance.
 
 ### Exercise 10
 
-Return to the 1,000-shuffle randomization null distribution of `opportunity_cost` (with random seed `1`) and plot a histogram of the simulated differences under $H_0$, adding a vertical line at the observed difference of `0.20`. Render.
+Replace the code in that chunk with a histogram of 1,000 shuffled differences for `opportunity_cost`, using seed 1, with a vertical line at the observed 0.20. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -443,7 +443,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: randomization-and-hypothesis-testing-10
 #| echo: false
 learnr2::question(
-  "Return to the 1,000-shuffle randomization null distribution of opportunity_cost (with random seed 1) and plot a histogram of the simulated differences under H_0, adding a vertical line at the observed difference of 0.20. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a histogram of 1,000 shuffled differences for opportunity_cost, using seed 1, with a vertical line at the observed 0.20. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -473,11 +473,11 @@ tibble(rep = 1:1000) |>
 
 ###
 
-Even though individual choices are binary (`buy video` versus `not buy video`), the null distribution of 1,000 chance differences forms a symmetric bell-shaped mound centered at 0, with almost all shuffles landing inside $\pm 0.16$.
+This is the *null distribution*, centered at 0 and bell-shaped even though each choice is just buy or not buy. Almost all shuffles land within 0.16 of 0.
 
 ### Exercise 11
 
-Improve the null distribution histogram. Highlight bars at least as extreme as $\pm 0.20$ in both tails using fill color, add dashed vertical lines at `-0.20` and `0.20`, format the x-axis as percentages, and add a title, human-readable axis and legend labels, a subtitle reporting the observed +20.0% difference and two-sided p-value, and a source caption. Use a minimal theme. Render.
+Improve the plot. Highlight the bars at least 0.20 from zero in either direction, add dashed lines at -0.20 and 0.20, and show the x-axis as percentages. Add a title, a subtitle that states the observed difference and p-value, a caption, and clear labels. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -485,7 +485,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: randomization-and-hypothesis-testing-11
 #| echo: false
 learnr2::question(
-  "Improve the null distribution histogram. Highlight bars at least as extreme as +-0.20 in both tails using fill color, add dashed vertical lines at -0.20 and 0.20, format the x-axis as percentages, and add a title, human-readable axis and legend labels, a subtitle reporting the observed +20.0% difference and two-sided p-value, and a source caption. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Highlight the bars at least 0.20 from zero in either direction, add dashed lines at -0.20 and 0.20, and show the x-axis as percentages. Add a title, a subtitle that states the observed difference and p-value, a caption, and clear labels. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -526,9 +526,34 @@ tibble(rep = 1:1000) |>
 
 ###
 
-Because students were randomly assigned to the two wording options, rejecting $H_0$ supports a causal conclusion: explicitly naming what \$14.99 could buy elsewhere curbs spending.
+Because students were randomly assigned to the two wordings, rejecting $H_0$ supports a causal conclusion. Reminding students what \$14.99 could buy elsewhere curbs spending.
 
 ### Exercise 12
+
+Describe what this graphic shows.
+
+```{r}
+#| label: randomization-and-hypothesis-testing-12
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows 1,000 differences in non-purchase rates from shuffling the opportunity cost data, centered at zero. Only a few shuffles reach a 20% gap in either direction, so the observed difference rarely occurs by chance, with a two-sided p-value of 0.032.
+
+###
+
+The p-value is the share of the null distribution at least as extreme as the observed result. Here, that share is the highlighted bars in both tails.
+
+### Exercise 13
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -539,7 +564,7 @@ Run randomization tests on discrimination, opportunity cost, and CPR
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: randomization-and-hypothesis-testing-12
+#| label: randomization-and-hypothesis-testing-13
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Run randomization tests on discrimination, opportunity cost, and CPR In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -557,15 +582,15 @@ c410a9e (HEAD -> main, origin/main) Run randomization tests on discrimination, o
 
 ###
 
-When a study measures a single sample against a benchmark proportion rather than comparing two groups, there are no group labels to permute, so we simulate draws directly from the null parameter $p_0$.
+When a study compares a single sample with a benchmark proportion, there are no group labels to shuffle. Instead, we simulate draws directly from the null value.
 
 ## Parametric simulation, the normal model, and confidence intervals
 
-This section tests single-proportion claims from the medical consultant and tapper-listener studies by parametric simulation, checks when the Central Limit Theorem's *normal distribution* $N(\mu, \sigma)$ succeeds or fails, evaluates *Z scores* and normality on `possum`, and builds *confidence intervals*.
+This section tests claims about a single proportion by simulation, checks when the *normal distribution* is a good model, and builds *confidence intervals*.
 
 ### Exercise 1
 
-In Section 2.4.1, a liver-transplant consultant had 3 complications across 62 surgeries ($\hat{p} = 3/62 = 0.0484$) compared with the US benchmark *null value* $p_0 = 0.10$. Start a new chunk in `analysis.qmd` that sets the random seed to `1`, simulates 10,000 studies of `62` surgeries with complication probability `0.10`, and compares the simulated left-tail and doubled two-sided p-value (`<= 3/62`) against the normal-approximation *standard error* ($\sqrt{0.10 \times 0.90 / 62}$), Z score, and two-sided normal p-value. Render.
+A consultant had 3 complications in 62 liver-transplant surgeries, against a US rate of 0.10. Start a new chunk that sets the seed to 1, simulates 10,000 sets of 62 surgeries at that rate, and compares the simulated two-sided p-value with the normal approximation's. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -573,7 +598,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: parametric-simulation-the-normal-model-and-confidence-intervals-1
 #| echo: false
 learnr2::question(
-  "In Section 2.4.1, a liver-transplant consultant had 3 complications across 62 surgeries (phat = 3/62 = 0.0484) compared with the US benchmark null value p_0 = 0.10. Start a new chunk in analysis.qmd that sets the random seed to 1, simulates 10,000 studies of 62 surgeries with complication probability 0.10, and compares the simulated left-tail and doubled two-sided p-value (<= 3/62) against the normal-approximation standard error, Z score, and two-sided normal p-value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "A consultant had 3 complications in 62 liver-transplant surgeries, against a US rate of 0.10. Start a new chunk that sets the seed to 1, simulates 10,000 sets of 62 surgeries at that rate, and compares the simulated two-sided p-value with the normal approximation's. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -601,11 +626,11 @@ tibble(phat_sim = rbinom(10000, size = 62, prob = 0.10) / 62) |>
 
 ###
 
-Both methods fail to reject $H_0$, yet the normal approximation understates the simulated two-sided p-value substantially (`0.176` versus `0.247`). With only $62 \times 0.10 = 6.2$ expected complications under $H_0$, the sample is too small near the zero boundary, leaving the discrete null distribution right-skewed where the *Central Limit Theorem* does not yet hold.
+Both methods fail to reject $H_0$, but the normal approximation gives a p-value of 0.176 against the simulation's 0.247. With only 6.2 expected complications, the sample is too small for the *Central Limit Theorem* to apply.
 
 ### Exercise 2
 
-Compare that small-count warning with Elizabeth Newton's Stanford tapper-listener experiment (Section 2.4.2), where tappers expected $p_0 = 0.50$ of listeners to guess a tapped song, yet only 3 of 120 listeners succeeded ($\hat{p} = 0.025$). Replace the code in that chunk so that it sets the random seed to `1`, simulates 10,000 studies of `120` guesses at true probability `0.50`, and reports the minimum simulated proportion, maximum simulated proportion, simulated p-value (`<= 3/120`), normal Z score, and exact two-sided normal p-value. Render.
+In Newton's tapper-listener study, only 3 of 120 listeners guessed a tapped song, though tappers expected half to. Replace the code in that chunk so that it sets the seed to 1, simulates 10,000 studies of 120 guesses at 0.50, and compares the simulated and normal p-values. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -613,7 +638,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: parametric-simulation-the-normal-model-and-confidence-intervals-2
 #| echo: false
 learnr2::question(
-  "Compare that small-count warning with Elizabeth Newton's Stanford tapper-listener experiment (Section 2.4.2), where tappers expected p_0 = 0.50 of listeners to guess a tapped song, yet only 3 of 120 listeners succeeded (phat = 0.025). Replace the code in that chunk so that it sets the random seed to 1, simulates 10,000 studies of 120 guesses at true probability 0.50, and reports the minimum simulated proportion, maximum simulated proportion, simulated p-value (<= 3/120), normal Z score, and exact two-sided normal p-value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In Newton's tapper-listener study, only 3 of 120 listeners guessed a tapped song, though tappers expected half to. Replace the code in that chunk so that it sets the seed to 1, simulates 10,000 studies of 120 guesses at 0.50, and compares the simulated and normal p-values. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -640,11 +665,11 @@ tibble(phat_sim = rbinom(10000, size = 120, prob = 0.50) / 120) |>
 
 ###
 
-Not a single one of the 10,000 simulated studies fell below 0.325, because $\hat{p} = 0.025$ sits 10.4 *standard errors* below $p_0 = 0.50$ ($p = 2.3 \times 10^{-25}$). Tappers hear the melody in their own heads and vastly overestimate how much rhythm alone communicates to a listener.
+Not one simulated study came close to 0.025, which sits 10.4 *standard errors* below the expected 0.50. Tappers hear the melody in their heads and overestimate what rhythm alone tells a listener.
 
 ### Exercise 3
 
-Verify that the normal model DOES match randomization when the sample is large enough, using `opportunity_cost` with the chapter's standard error $SE = 0.078$ (Section 2.7.2). Replace the code in that chunk so that it computes the observed difference (`34/75 - 19/75`), the Z score `(diff - 0) / 0.078`, the upper-tail normal probability, and the doubled two-sided p-value. Render.
+Check that the normal model matches the randomization test when samples are large. Replace the code in that chunk so that it computes the Z score and two-sided p-value for the `opportunity_cost` difference, 34/75 minus 19/75, using the chapter's standard error of 0.078. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -652,7 +677,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: parametric-simulation-the-normal-model-and-confidence-intervals-3
 #| echo: false
 learnr2::question(
-  "Verify that the normal model DOES match randomization when the sample is large enough, using opportunity_cost with the chapter's standard error SE = 0.078 (Section 2.7.2). Replace the code in that chunk so that it computes the observed difference (34/75 - 19/75), the Z score (diff - 0) / 0.078, the upper-tail normal probability, and the doubled two-sided p-value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Check that the normal model matches the randomization test when samples are large. Replace the code in that chunk so that it computes the Z score and two-sided p-value for the opportunity_cost difference, 34/75 minus 19/75, using the chapter's standard error of 0.078. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -674,11 +699,11 @@ tibble(
 
 ###
 
-With 75 students per group and 53 total non-buyers, the normal model gives $Z = 2.56$, a right-tail area of 0.00517, and a two-sided p-value of 0.0103, matching the 10,000-shuffle randomization curve closely.
+The normal model gives a Z score of 2.56 and a two-sided p-value of 0.0103. With 75 students per group, it closely matches the randomization result.
 
 ### Exercise 4
 
-Practice *Z scores* ($Z = (x - \mu) / \sigma$) and *percentiles* on continuous data using `possum` head lengths (`head_l` in mm, Guided Practice 2.29) and the chapter's SAT ($N(1500, 300)$) and ACT ($N(21, 5)$) comparison (Example 2.26). Replace the code in that chunk so that it computes the Z score and lower-tail normal percentile for Ann's SAT (`1800` on $N(1500, 300)$), Tom's ACT (`24` on $N(21, 5)$), and two possums with head lengths `95.4` mm and `85.8` mm on $N(92.6, 3.6)$. Render.
+Replace the code in that chunk so that it computes the Z score and normal percentile of four values: Ann's SAT score of 1800 on N(1500, 300), Tom's ACT score of 24 on N(21, 5), and possum head lengths of 95.4 and 85.8 mm on N(92.6, 3.6). Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -686,7 +711,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: parametric-simulation-the-normal-model-and-confidence-intervals-4
 #| echo: false
 learnr2::question(
-  "Practice Z scores (Z = (x - mu) / sigma) and percentiles on continuous data using possum head lengths (head_l in mm, Guided Practice 2.29) and the chapter's SAT (N(1500, 300)) and ACT (N(21, 5)) comparison (Example 2.26). Replace the code in that chunk so that it computes the Z score and lower-tail normal percentile for Ann's SAT (1800 on N(1500, 300)), Tom's ACT (24 on N(21, 5)), and two possums with head lengths 95.4 mm and 85.8 mm on N(92.6, 3.6). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it computes the Z score and normal percentile of four values: Ann's SAT score of 1800 on N(1500, 300), Tom's ACT score of 24 on N(21, 5), and possum head lengths of 95.4 and 85.8 mm on N(92.6, 3.6). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -711,11 +736,11 @@ tibble(
 
 ###
 
-Standardizing puts different scales on one footing: Ann's SAT score ($Z = 1.00$, 84.1st *percentile*) ranks higher than Tom's ACT score ($Z = 0.60$, 72.6th percentile), and the 85.8 mm possum ($|Z| = 1.89$, 2.9th percentile) is more unusual than the 95.4 mm possum ($|Z| = 0.78$, 78.2nd percentile).
+A *Z score* counts how many standard deviations a value sits above or below its mean, which puts different scales on one footing. Ann's SAT, at Z = 1.00, ranks higher than Tom's ACT, at Z = 0.60.
 
 ### Exercise 5
 
-Check the *68-95-99.7 rule* on all 104 brushtail possums in `possum`. Replace the code in that chunk so that it compares the empirical proportions of `head_l` within 1, 2, and 3 sample standard deviations of the sample mean against the exact standard normal central areas between $-k$ and $+k$ for $k = 1, 2, 3$. Render.
+Replace the code in that chunk so that it compares the proportion of `possum` head lengths within 1, 2, and 3 standard deviations of the mean with what the normal distribution predicts. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -723,7 +748,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: parametric-simulation-the-normal-model-and-confidence-intervals-5
 #| echo: false
 learnr2::question(
-  "Check the 68-95-99.7 rule on all 104 brushtail possums in possum. Replace the code in that chunk so that it compares the empirical proportions of head_l within 1, 2, and 3 sample standard deviations of the sample mean against the exact standard normal central areas between -k and +k for k = 1, 2, 3. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it compares the proportion of possum head lengths within 1, 2, and 3 standard deviations of the mean with what the normal distribution predicts. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -746,11 +771,11 @@ tibble(sd_limit = 1:3) |>
 
 ###
 
-In `possum`, 75.0%, 93.3%, and 100% of head lengths fall within 1, 2, and 3 standard deviations of the 92.6 mm mean, tracking the theoretical 68.3%, 95.4%, and 99.7% normal benchmarks closely enough to treat `head_l` as nearly normal.
+In `possum`, 93.3% of head lengths fall within 2 standard deviations of the mean, close to the normal model's 95%. The *68-95-99.7 rule* fits well enough to treat `head_l` as nearly normal.
 
 ### Exercise 6
 
-Draw a *normal probability plot* (quantile-quantile plot) of `head_l` in `possum` with its reference line to visually check normality, as introduced in Section 2.6.6. Replace the code in that chunk with a Q-Q plot of `head_l` and its Q-Q reference line. Render.
+Replace the code in that chunk with a normal probability plot of `head_l`, with its reference line. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -758,7 +783,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: parametric-simulation-the-normal-model-and-confidence-intervals-6
 #| echo: false
 learnr2::question(
-  "Draw a normal probability plot (quantile-quantile plot) of head_l in possum with its reference line to visually check normality, as introduced in Section 2.6.6. Replace the code in that chunk with a Q-Q plot of head_l and its Q-Q reference line. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a normal probability plot of head_l, with its reference line. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -780,11 +805,11 @@ possum |>
 
 ###
 
-The closer the points in a *normal probability plot* follow a straight line, the more confident we can be that the data follow a normal model, whereas right-skewed data bend upward at both ends like a bow.
+The closer the points in a *normal probability plot* follow the line, the more confident we can be that the data are nearly normal. Skewed data curve away from the line at the ends.
 
 ### Exercise 7
 
-Build 90%, 95%, and 99% *confidence intervals* ($\text{point estimate} \pm z^\star \times SE$) for the 30-day stent stroke-risk increase from Section 2.8 (`point_est = 33/224 - 13/227` and standard error `0.028`). Replace the code in that chunk so that for confidence levels `0.90`, `0.95`, and `0.99`, it computes the normal critical value `z_star`, the *margin of error* `z_star * se`, `lower`, and `upper`. Render.
+The 30-day stent study had a point estimate of 33/224 minus 13/227, with a standard error of 0.028. Replace the code in that chunk so that it computes the 90%, 95%, and 99% confidence intervals for that difference. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -792,7 +817,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: parametric-simulation-the-normal-model-and-confidence-intervals-7
 #| echo: false
 learnr2::question(
-  "Build 90%, 95%, and 99% confidence intervals (point estimate +- z* x SE) for the 30-day stent stroke-risk increase from Section 2.8 (point_est = 33/224 - 13/227 and standard error 0.028). Replace the code in that chunk so that for confidence levels 0.90, 0.95, and 0.99, it computes the normal critical value z_star, the margin of error z_star * se, lower, and upper. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "The 30-day stent study had a point estimate of 33/224 minus 13/227, with a standard error of 0.028. Replace the code in that chunk so that it computes the 90%, 95%, and 99% confidence intervals for that difference. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -817,11 +842,11 @@ tibble(level = c(0.90, 0.95, 0.99)) |>
 
 ###
 
-Using a point estimate alone is like fishing with a spear, whereas a *confidence interval* casts a net whose width (`margin_of_error`) grows from $\pm 0.0461$ at 90% confidence ($z^\star = 1.645$) to $\pm 0.0549$ at 95% ($z^\star = 1.960$) and $\pm 0.0721$ at 99% ($z^\star = 2.576$). Even the 99% interval (`0.0179` to `0.162`) stays strictly above zero, confirming that stents raised 30-day stroke risk.
+A *confidence interval* casts a net around the point estimate, and its *margin of error* grows from 0.0461 at 90% to 0.0721 at 99%. Even the 99% interval stays above zero, so stents raised 30-day stroke risk.
 
 ### Exercise 8
 
-Reproduce Figure 2.25 of the chapter to see what "95% confident" actually means across repeated samples when the true population parameter is $p = 0.30$ and $n = 300$. Replace the code in that chunk so that it sets the random seed to `1`, simulates 25 independent samples of size `300` at probability `0.30`, computes each sample's 95% normal confidence interval, flags whether `covers` (`lower <= 0.30 & upper >= 0.30`) is `TRUE` or `FALSE`, and counts how many of the 25 intervals capture `0.30`. Render.
+Replace the code in that chunk so that it sets the seed to 1, draws 25 samples of 300 from a population with p = 0.30, builds a 95% confidence interval from each, and counts how many capture 0.30. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -829,7 +854,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: parametric-simulation-the-normal-model-and-confidence-intervals-8
 #| echo: false
 learnr2::question(
-  "Reproduce Figure 2.25 of the chapter to see what \"95% confident\" actually means across repeated samples when the true population parameter is p = 0.30 and n = 300. Replace the code in that chunk so that it sets the random seed to 1, simulates 25 independent samples of size 300 at probability 0.30, computes each sample's 95% normal confidence interval, flags whether covers (lower <= 0.30 & upper >= 0.30) is TRUE or FALSE, and counts how many of the 25 intervals capture 0.30. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it sets the seed to 1, draws 25 samples of 300 from a population with p = 0.30, builds a 95% confidence interval from each, and counts how many capture 0.30. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -853,19 +878,44 @@ tibble(sample_id = 1:25, phat = rbinom(25, size = 300, prob = 0.30) / 300) |>
 
 ###
 
-Exactly 24 of the 25 intervals capture $p = 0.30$ and 1 misses, matching Figure 2.25 of the chapter! Once an interval is computed, the true parameter $p$ is either inside it or not, because "95% confident" describes the long-run reliability of the interval procedure on the population parameter rather than the probability of individual observations.
+Of the 25 intervals, 24 capture p = 0.30 and 1 misses. "95% confident" describes how often the method works over many samples, since any one interval either contains p or does not.
 
 ### Exercise 9
 
-Check empirical coverage across 10,000 simulated samples of size $n = 300$ at $p = 0.30$ (with random seed `1`) for 90%, 95%, and 99% confidence intervals. Replace the code in that chunk so that it simulates those 10,000 proportions once and reports the fraction of intervals capturing `0.30` at each of the three confidence levels. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+In your own words, what does "95% confident" mean?
 
 ```{r}
 #| label: parametric-simulation-the-normal-model-and-confidence-intervals-9
 #| echo: false
 learnr2::question(
-  "Check empirical coverage across 10,000 simulated samples of size n = 300 at p = 0.30 (with random seed 1) for 90%, 95%, and 99% confidence intervals. Replace the code in that chunk so that it simulates those 10,000 proportions once and reports the fraction of intervals capturing 0.30 at each of the three confidence levels. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In your own words, what does \"95% confident\" mean?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+It means the method works about 95% of the time. Across many samples, about 95% of the intervals built this way capture the true parameter, while any one interval either contains it or does not.
+
+###
+
+A higher confidence level gives a wider interval. Being more sure costs precision.
+
+### Exercise 10
+
+Replace the code in that chunk so that it sets the seed to 1, draws 10,000 samples of 300 at p = 0.30, and finds the share of 90%, 95%, and 99% intervals that capture 0.30. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: parametric-simulation-the-normal-model-and-confidence-intervals-10
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it sets the seed to 1, draws 10,000 samples of 300 at p = 0.30, and finds the share of 90%, 95%, and 99% intervals that capture 0.30. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -874,7 +924,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: parametric-simulation-the-normal-model-and-confidence-intervals-9-answer
+#| label: parametric-simulation-the-normal-model-and-confidence-intervals-10-answer
 #| echo: true
 set.seed(1)
 phat_vec <- rbinom(10000, size = 300, prob = 0.30) / 300
@@ -892,19 +942,19 @@ tibble(nominal_level = c(0.90, 0.95, 0.99)) |>
 
 ###
 
-Across 10,000 independent samples of $n = 300$, empirical coverage hits 89.7%, 94.8%, and 98.9% against the nominal 90%, 95%, and 99% targets because $300 \times 0.30 = 90$ expected successes easily satisfy the Central Limit Theorem.
+The 95% intervals capture 0.30 in 94.8% of samples, very close to their target. With 90 expected successes per sample, the normal model works well.
 
-### Exercise 10
+### Exercise 11
 
-Plot the 25 simulated 95% confidence intervals (with random seed `1`, `n = 300`, `p = 0.30`), showing each sample's point estimate and horizontal interval (`lower` to `upper`) across `sample_id` on the y-axis, with a vertical line at `0.30`. Render.
+Replace the code in that chunk with a plot of the 25 intervals, using seed 1, with each sample's point estimate and interval on its own row and a vertical line at 0.30. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: parametric-simulation-the-normal-model-and-confidence-intervals-10
+#| label: parametric-simulation-the-normal-model-and-confidence-intervals-11
 #| echo: false
 learnr2::question(
-  "Plot the 25 simulated 95% confidence intervals (with random seed 1, n = 300, p = 0.30), showing each sample's point estimate and horizontal interval (lower to upper) across sample_id on the y-axis, with a vertical line at 0.30. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a plot of the 25 intervals, using seed 1, with each sample's point estimate and interval on its own row and a vertical line at 0.30. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -915,7 +965,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: parametric-simulation-the-normal-model-and-confidence-intervals-10-answer
+#| label: parametric-simulation-the-normal-model-and-confidence-intervals-11-answer
 #| echo: true
 #| fig-alt: "Horizontal interval plot of 25 simulated 95% confidence intervals for sample_id 1 to 25 around a vertical line at p = 0.30. Twenty-four intervals cross the 0.30 line while one interval sits entirely to the right of 0.30."
 set.seed(1)
@@ -933,19 +983,19 @@ tibble(sample_id = 1:25, phat = rbinom(25, size = 300, prob = 0.30) / 300) |>
 
 ###
 
-Sample 23 happened to draw $\hat{p} = 0.363$, placing its entire 95% interval (`0.309` to `0.418`) above the true parameter $p = 0.30$ even though nothing went wrong with the sampling or calculation.
+Sample 23 drew a proportion of 0.363, so its whole interval sits above the true 0.30. Nothing went wrong with the sampling or the calculation.
 
-### Exercise 11
+### Exercise 12
 
-Improve the 25-interval plot. Color intervals by whether they capture `p = 0.30` (`"Captures p = 30%"` versus `"Misses p = 30%"`), make the `0.30` reference line dashed, format the x-axis as percentages, and add a title, human-readable axis and legend labels, a subtitle stating the takeaway, and a caption naming the simulation parameters. Use a minimal theme. Render.
+Improve the plot. Color each interval by whether it captures 0.30, make the reference line dashed, and show the x-axis as percentages. Add a title, a subtitle that states the takeaway, a caption, and clear labels. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: parametric-simulation-the-normal-model-and-confidence-intervals-11
+#| label: parametric-simulation-the-normal-model-and-confidence-intervals-12
 #| echo: false
 learnr2::question(
-  "Improve the 25-interval plot. Color intervals by whether they capture p = 0.30 (\"Captures p = 30%\" versus \"Misses p = 30%\"), make the 0.30 reference line dashed, format the x-axis as percentages, and add a title, human-readable axis and legend labels, a subtitle stating the takeaway, and a caption naming the simulation parameters. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Color each interval by whether it captures 0.30, make the reference line dashed, and show the x-axis as percentages. Add a title, a subtitle that states the takeaway, a caption, and clear labels. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -956,7 +1006,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: parametric-simulation-the-normal-model-and-confidence-intervals-11-answer
+#| label: parametric-simulation-the-normal-model-and-confidence-intervals-12-answer
 #| echo: true
 #| fig-alt: "Horizontal interval plot of 25 simulated 95% confidence intervals around a dashed reference line at 30%, colored by whether each interval captures or misses 30%. Twenty-four intervals cross the 30% line while Sample 23 (30.9% to 41.8%) misses entirely above 30%, illustrating the expected 1-in-20 miss rate."
 set.seed(1)
@@ -985,13 +1035,38 @@ tibble(sample_id = 1:25, phat = rbinom(25, size = 300, prob = 0.30) / 300) |>
 
 ###
 
-About 1 in 20 properly constructed 95% confidence intervals fails to capture the true parameter simply because sample point estimates occasionally land more than 1.96 standard errors away from truth.
+About 1 in 20 properly built 95% intervals misses the true parameter, because a sample estimate sometimes lands more than 1.96 standard errors from the truth.
+
+### Exercise 13
+
+Describe what this graphic shows.
+
+```{r}
+#| label: parametric-simulation-the-normal-model-and-confidence-intervals-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows 25 simulated 95% confidence intervals around a dashed line at the true value of 30%. Twenty-four of them capture 30%, and one, from sample 23, misses above it.
+
+###
+
+Out of 100 such intervals, you would expect about 5 to miss the true value.
 
 ## Summary
 
-This tutorial covered Chapter 2: Foundation for Inference from [*Introductory Statistics with Randomization and Simulation*](https://www.openintro.org/book/isrs/) (1st edition) by David M Diez, Christopher D Barr, and Mine Çetinkaya-Rundel. You have learned how randomization permutation tests and parametric simulations evaluate null hypotheses, how Type 1 and Type 2 errors and two-sided p-values work, when the Central Limit Theorem justifies a normal approximation, and how confidence intervals capture population parameters.
+This tutorial covered Chapter 2: Foundation for Inference from [*Introductory Statistics with Randomization and Simulation*](https://www.openintro.org/book/isrs/) (1st edition) by David M Diez, Christopher D Barr, and Mine Çetinkaya-Rundel. You have learned to test a hypothesis by randomization and simulation, when a normal model is a good approximation, and what a confidence interval means.
 
-For the classic behavioral economics study behind `opportunity_cost`, read Frederick et al.'s 2009 paper "[Opportunity Cost Neglect](https://doi.org/10.1086/599764)" in the *Journal of Consumer Research*. For the clinical trial analyzed in `cpr`, read Böttiger et al.'s 2001 [thrombolysis after CPR trial](https://doi.org/10.1016/S0140-6736(00)04726-7) in *The Lancet*.
+For the study behind `opportunity_cost`, read Frederick et al.'s 2009 paper "[Opportunity Cost Neglect](https://doi.org/10.1086/599764)." For the trial behind `cpr`, read Böttiger et al.'s 2001 [thrombolysis after CPR trial](https://doi.org/10.1016/S0140-6736(00)04726-7) in *The Lancet*.
 
 Many sentences in this tutorial come from the chapter, used under the book's [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
 
@@ -1017,7 +1092,7 @@ Your answer should look like `https://github.com/your-github-username/foundation
 
 ###
 
-Your document pairs a randomization null distribution from a behavioral experiment with a repeated-sampling audit of 95% confidence intervals.
+A p-value and a confidence interval answer different questions. The first asks whether chance explains a result, and the second gives a range of plausible values for the parameter.
 
 ### Exercise 2
 
@@ -1045,7 +1120,7 @@ Your answer should look like `https://your-github-username.github.io/foundation-
 
 ###
 
-Randomization and parametric simulation always respect exact finite-sample discreteness, whereas normal formulas offer fast closed-form intervals and tests whenever sample-size conditions hold.
+Simulation works even for small samples. Normal formulas are quick but need large enough samples, as the consultant and opportunity cost results showed.
 
 ## Your Answers
 

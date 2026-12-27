@@ -31,7 +31,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers Chapter 4: Inference for Numerical Data from [*Introductory Statistics with Randomization and Simulation*](https://www.openintro.org/book/isrs/) (1st edition) by David M Diez, Christopher D Barr, and Mine Çetinkaya-Rundel. You will learn how the *t* distribution models one-sample, paired, and two-sample means, how bootstrapping quantifies the uncertainty of a sample standard deviation, and how analysis of variance (ANOVA) and the Bonferroni correction compare means across many groups at once.
+This tutorial covers Chapter 4: Inference for Numerical Data from [*Introductory Statistics with Randomization and Simulation*](https://www.openintro.org/book/isrs/) (1st edition) by David M Diez, Christopher D Barr, and Mine Çetinkaya-Rundel. You will learn to use the *t* distribution for one, paired, and two-sample means, the bootstrap for a standard deviation, and ANOVA for many means at once. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -69,7 +69,7 @@ analysis_files
 
 ###
 
-When estimating a standard error $SE = s / \sqrt{n}$ from sample numerical data, substituting $s$ for the unknown population $\sigma$ adds extra uncertainty in small samples. The *t* distribution corrects for that uncertainty with thicker tails controlled by its *degrees of freedom* ($df$).
+Using the sample standard deviation *s* in place of the unknown population value adds uncertainty in small samples. The *t* distribution allows for it with thicker tails, set by its *degrees of freedom*.
 
 ### Exercise 2
 
@@ -99,15 +99,15 @@ library(broom)
 
 ###
 
-**cherryblossom** provides `run12`, all 16,924 finishers of the 2012 Cherry Blossom 10-Mile Run in Washington, DC, while **openintro** provides `textbooks`, `stem_cell`, `ncbirths`, `mlbbat10`, and `classdata`, and **broom** tidies test and ANOVA tables.
+**cherryblossom** provides `run12`, all 16,924 finishers of the 2012 Cherry Blossom Run, and **openintro** provides the other datasets. **broom** turns test and ANOVA results into tidy tables.
 
 ## One-sample and paired t-inference and the bootstrap
 
-This section applies one-sample *t* intervals and *T scores* to 2012 Cherry Blossom runners (`run12`) and Taiji Risso's dolphins, tests *paired* textbook prices between the UCLA Bookstore and Amazon (`textbooks`), and resamples those 73 differences to *bootstrap* the standard deviation (Section 4.5).
+This section builds *t* intervals for a single mean, tests paired textbook prices, and uses the *bootstrap* to estimate the uncertainty of a standard deviation.
 
 ### Exercise 1
 
-Add a chunk to `analysis.qmd` that summarizes the full `run12` race population with total finishers `n`, missing `time` count, missing `age` count, and true population mean `time`. Render.
+Add a chunk to `analysis.qmd` that summarizes `run12`, all finishers of the 2012 Cherry Blossom Run, with the number of finishers, the number missing `time` and `age`, and the mean `time`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -115,7 +115,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: one-sample-and-paired-t-inference-and-the-bootstrap-1
 #| echo: false
 learnr2::question(
-  "Add a chunk to analysis.qmd that summarizes the full run12 race population with total finishers n, missing time count, missing age count, and true population mean time. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Add a chunk to analysis.qmd that summarizes run12, all finishers of the 2012 Cherry Blossom Run, with the number of finishers, the number missing time and age, and the mean time. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -137,11 +137,11 @@ run12 |>
 
 ###
 
-All 16,924 finishers in `run12` have complete 10-mile finish times averaging `94.52` minutes, with just 1 runner missing `age`. Having the complete race census lets us check whether a 100-runner random sample captures the true `94.52`-minute population mean!
+All 16,924 finishers have a finish time, averaging 94.52 minutes, and just 1 is missing `age`. With the whole population in hand, we can check whether a random sample of 100 runners captures that mean.
 
 ### Exercise 2
 
-Replace the code in that chunk so that it sets the random seed to `1`, drops rows of `run12` missing `time` or `age`, draws a simple random sample of `100` runners, and summarizes `n`, `mean_time`, `sd_time`, the standard error `se_time`, the 95% *t* confidence interval (on `n - 1` degrees of freedom), the *T score* `(mean_time - 93.29) / se_time` against the 2006 race average of `93.29` minutes, and the two-sided *t* p-value. Render.
+Replace the code in that chunk so that it sets the seed to 1, drops runners missing `time` or `age`, and samples 100 of them. Compute the mean `time`, a 95% *t* confidence interval, and a test against the 2006 average of 93.29 minutes. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -149,7 +149,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: one-sample-and-paired-t-inference-and-the-bootstrap-2
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk so that it sets the random seed to 1, drops rows of run12 missing time or age, draws a simple random sample of 100 runners, and summarizes n, mean_time, sd_time, the standard error se_time, the 95% t confidence interval (on n - 1 degrees of freedom), the T score (mean_time - 93.29) / se_time against the 2006 race average of 93.29 minutes, and the two-sided t p-value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it sets the seed to 1, drops runners missing time or age, and samples 100 of them. Compute the mean time, a 95% t confidence interval, and a test against the 2006 average of 93.29 minutes. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -178,11 +178,11 @@ run12 |>
 
 ###
 
-Our random sample of 100 runners (`< 10%` of 16,924) yields $\bar{x} = 95.9$ minutes with a 95% *t* interval of `(92.6, 99.2)` minutes on $df = 99$—cleanly capturing the true 2012 census mean of `94.52` minutes while failing to reject the `93.29`-minute 2006 benchmark ($T = 1.55$, $p = 0.125$).
+The 95% interval, 92.6 to 99.2 minutes, captures the true population mean of 94.52. The test does not reject the 2006 average.
 
 ### Exercise 3
 
-Construct Guided Practice 4.2's 90% *t* confidence interval for runner `age` on that same 100-runner sample (with random seed `1`). Replace the code in that chunk so that it draws the same 100-runner sample and computes `mean_age`, `sd_age`, `se_age`, `lower_90`, and `upper_90` on `99` degrees of freedom. Render.
+Change the code so that it uses the same sample to compute a 90% *t* confidence interval for the mean `age`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -190,7 +190,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: one-sample-and-paired-t-inference-and-the-bootstrap-3
 #| echo: false
 learnr2::question(
-  "Construct Guided Practice 4.2's 90% t confidence interval for runner age on that same 100-runner sample (with random seed 1). Replace the code in that chunk so that it draws the same 100-runner sample and computes mean_age, sd_age, se_age, lower_90, and upper_90 on 99 degrees of freedom. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Change the code so that it uses the same sample to compute a 90% t confidence interval for the mean age. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -216,11 +216,11 @@ run12 |>
 
 ###
 
-Even though runner ages are moderately right-skewed, $n = 100$ is well above 30, giving a 90% confidence interval of `34.0` to `36.7` years around the sample mean of `35.4` years.
+Runner ages are somewhat right skewed, but a sample of 100 is large enough for the *t* interval. The 90% interval runs from 34.0 to 36.7 years.
 
 ### Exercise 4
 
-Compare how the *t* critical value $t^\star_{df}$ widens in small samples using Section 4.1.4's two mercury studies: 19 Risso's dolphins from Taiji (`mean = 4.4`, `sd = 2.3` $\mu\text{g/wet g}$, 95% confidence) and 15 Pacific croaker white fish (`mean = 0.287`, `sd = 0.069` ppm, 90% confidence). Replace the code in that chunk so that it computes `df = n - 1`, standard error `se`, `t_star`, `z_star` (the standard normal cutoff), `lower`, and `upper` for both studies. Render.
+Compare *t* and normal cutoffs in two small mercury studies. Replace the code in that chunk so that it computes a 95% interval for 19 dolphins with mean 4.4 and SD 2.3, and a 90% interval for 15 fish with mean 0.287 and SD 0.069, showing both cutoffs. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -228,7 +228,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: one-sample-and-paired-t-inference-and-the-bootstrap-4
 #| echo: false
 learnr2::question(
-  "Compare how the t critical value t*_df widens in small samples using Section 4.1.4's two mercury studies: 19 Risso's dolphins from Taiji (mean = 4.4, sd = 2.3 ug/wet g, 95% confidence) and 15 Pacific croaker white fish (mean = 0.287, sd = 0.069 ppm, 90% confidence). Replace the code in that chunk so that it computes df = n - 1, standard error se, t_star, z_star (the standard normal cutoff), lower, and upper for both studies. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Compare t and normal cutoffs in two small mercury studies. Replace the code in that chunk so that it computes a 95% interval for 19 dolphins with mean 4.4 and SD 2.3, and a 90% interval for 15 fish with mean 0.287 and SD 0.069, showing both cutoffs. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -258,11 +258,11 @@ tibble(
 
 ###
 
-At $df = 18$, $t^\star_{18} = 2.10$ exceeds the normal $z^\star = 1.96$, widening the Taiji dolphin 95% interval to `(3.29, 5.51)` $\mu\text{g/wet g}$—more than ten times the 90% croaker interval `(0.256, 0.318)` ppm ($t^\star_{14} = 1.76$).
+With 18 degrees of freedom, the *t* cutoff is 2.10, larger than the normal 1.96. Small samples get wider intervals, because *s* is a less reliable estimate of the population standard deviation.
 
 ### Exercise 5
 
-Turn to `textbooks`, which records Spring 2010 prices at the UCLA Bookstore (`ucla_new`) and on Amazon (`amaz_new`) for 73 randomly sampled UCLA courses. Replace the code in that chunk so that it prints `textbooks`. Render.
+Turn to `textbooks`, which records 2010 prices at the UCLA Bookstore and on Amazon for books from 73 randomly sampled UCLA courses. Replace the code in that chunk so that it prints `textbooks`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -270,7 +270,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: one-sample-and-paired-t-inference-and-the-bootstrap-5
 #| echo: false
 learnr2::question(
-  "Turn to textbooks, which records Spring 2010 prices at the UCLA Bookstore (ucla_new) and on Amazon (amaz_new) for 73 randomly sampled UCLA courses. Replace the code in that chunk so that it prints textbooks. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Turn to textbooks, which records 2010 prices at the UCLA Bookstore and on Amazon for books from 73 randomly sampled UCLA courses. Replace the code in that chunk so that it prints textbooks. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -286,11 +286,11 @@ textbooks
 
 ###
 
-Two sets of observations are *paired* when each observation in one set has a one-to-one correspondence with an observation in the other—here the exact same required textbook priced at both retailers, captured in `diff = ucla_new - amaz_new`.
+Two sets of observations are *paired* when each observation in one set corresponds to exactly one in the other. Here, each row is one textbook priced at both stores, and `diff` is the UCLA price minus the Amazon price.
 
 ### Exercise 6
 
-Check the shape and spread of `diff` in `textbooks` before running inference. Replace the code in that chunk so that it summarizes `n`, `min_diff`, `median_diff`, `mean_diff`, `sd_diff`, and `max_diff`. Render.
+Replace the code in that chunk so that it summarizes `diff` with its count, minimum, median, mean, standard deviation, and maximum. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -298,7 +298,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: one-sample-and-paired-t-inference-and-the-bootstrap-6
 #| echo: false
 learnr2::question(
-  "Check the shape and spread of diff in textbooks before running inference. Replace the code in that chunk so that it summarizes n, min_diff, median_diff, mean_diff, sd_diff, and max_diff. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it summarizes diff with its count, minimum, median, mean, standard deviation, and maximum. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -322,11 +322,11 @@ textbooks |>
 
 ###
 
-The price differences range from `-\$9.53` (Amazon slightly pricier) up to `+\$66.00`, pulling the mean (`\$12.76`) well above the median (`\$8.23`), yet $n = 73$ exceeds 60 so the one-sample *t* distribution handles that strong right skew reliably.
+The differences run from -\$9.53 to \$66.00, pulling the mean well above the median. With 73 courses, the *t* distribution still handles that strong right skew.
 
 ### Exercise 7
 
-Run the paired *t* test and 95% confidence interval on `diff` in `textbooks`. Replace the code in that chunk so that it computes `mean_diff`, standard error `se_diff`, `t_score`, two-sided `p_value`, `lower_95`, and `upper_95`. Render.
+Replace the code in that chunk so that it runs a paired *t* test on `diff` and computes a 95% confidence interval for the mean difference. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -334,7 +334,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: one-sample-and-paired-t-inference-and-the-bootstrap-7
 #| echo: false
 learnr2::question(
-  "Run the paired t test and 95% confidence interval on diff in textbooks. Replace the code in that chunk so that it computes mean_diff, standard error se_diff, t_score, two-sided p_value, lower_95, and upper_95. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it runs a paired t test on diff and computes a 95% confidence interval for the mean difference. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -358,11 +358,11 @@ textbooks |>
 
 ###
 
-UCLA Bookstore prices exceed Amazon by \$12.76 on average ($T = 7.65$ on $df = 72$, $p = 6.9 \times 10^{-11}$), with a 95% confidence interval of `(\$9.44, \$16.09)`.
+The UCLA Bookstore charges \$12.76 more than Amazon on average, with a 95% interval of \$9.44 to \$16.09. The p-value is far below 0.05.
 
 ### Exercise 8
 
-Section 4.5 asks how much book-to-book savings vary—measured by the sample standard deviation $s = \$14.26$—and introduces the *bootstrap* because there is no simple closed-form SE formula for $s$ on skewed data. Draw a single *bootstrap sample* by *sampling with replacement* 73 values from `diff` in `textbooks` (with random seed `1`), and report `n`, `distinct_values`, `max_repeats`, and `boot_sd`. Render.
+Replace the code in that chunk so that it sets the seed to 1 and draws one bootstrap sample, 73 values of `diff` sampled with replacement. Show how many values are distinct, the most repeats of any value, and the standard deviation. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -370,7 +370,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: one-sample-and-paired-t-inference-and-the-bootstrap-8
 #| echo: false
 learnr2::question(
-  "Section 4.5 asks how much book-to-book savings vary—measured by the sample standard deviation s = $14.26—and introduces the bootstrap because there is no simple closed-form SE formula for s on skewed data. Draw a single bootstrap sample by sampling with replacement 73 values from diff in textbooks (with random seed 1), and report n, distinct_values, max_repeats, and boot_sd. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it sets the seed to 1 and draws one bootstrap sample, 73 values of diff sampled with replacement. Show how many values are distinct, the most repeats of any value, and the standard deviation. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -395,11 +395,11 @@ tibble(diff = boot_one) |>
 
 ###
 
-Treating the 73 observed differences as a stand-in for the population and *sampling with replacement* draws 48 distinct observations (some repeated up to 4 times) and yields a single bootstrap standard deviation.
+A *bootstrap sample* treats the observed data as a stand-in for the population. This one holds 48 distinct values, some repeated up to 4 times.
 
 ### Exercise 9
 
-Generate the *bootstrap distribution* of the standard deviation across 10,000 bootstrap samples (with random seed `1`), reproducing Section 4.5.2. Replace the code in that chunk so that it computes 10,000 resampled standard deviations of `diff` in `textbooks`, then summarizes the original `orig_sd`, `mean_boot_sd`, bootstrap standard error `se_boot`, critical value `t_star` on `72` degrees of freedom, and the 95% bootstrap-*t* confidence interval `orig_sd +- t_star * se_boot`. Render.
+Replace the code in that chunk so that it sets the seed to 1, computes the standard deviation of `diff` in 10,000 bootstrap samples, and uses their spread to build a 95% confidence interval around the original standard deviation. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -407,7 +407,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: one-sample-and-paired-t-inference-and-the-bootstrap-9
 #| echo: false
 learnr2::question(
-  "Generate the bootstrap distribution of the standard deviation across 10,000 bootstrap samples (with random seed 1), reproducing Section 4.5.2. Replace the code in that chunk so that it computes 10,000 resampled standard deviations of diff in textbooks, then summarizes the original orig_sd, mean_boot_sd, bootstrap standard error se_boot, critical value t_star on 72 degrees of freedom, and the 95% bootstrap-t confidence interval orig_sd +- t_star * se_boot. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it sets the seed to 1, computes the standard deviation of diff in 10,000 bootstrap samples, and uses their spread to build a 95% confidence interval around the original standard deviation. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -435,11 +435,11 @@ tibble(rep = 1:10000) |>
 
 ###
 
-The 10,000 bootstrap standard deviations center near \$14.04 with a bootstrap standard error of \$1.60, giving a 95% confidence interval of `(\$11.08, \$17.44)`—matching the book's exact numbers (`\$11.08` to `\$17.44`)!
+The bootstrap standard error is \$1.60, which gives a 95% interval of \$11.08 to \$17.44 for the standard deviation. These match the book's numbers.
 
 ### Exercise 10
 
-Before trusting a bootstrap-*t* interval for $s$, Section 4.5.2 checks three conditions: independent observations, $n \ge 30$ (`73` here), and a nearly normal bootstrap distribution. Replace the code in that chunk with a Q-Q plot of those 10,000 bootstrap standard deviations (with random seed `1`) and its straight reference line, reproducing Figure 4.22. Render.
+Replace the code in that chunk with a normal probability plot of the 10,000 bootstrap standard deviations, using seed 1, with its reference line. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -447,7 +447,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: one-sample-and-paired-t-inference-and-the-bootstrap-10
 #| echo: false
 learnr2::question(
-  "Before trusting a bootstrap-t interval for s, Section 4.5.2 checks three conditions: independent observations, n >= 30 (73 here), and a nearly normal bootstrap distribution. Replace the code in that chunk with a Q-Q plot of those 10,000 bootstrap standard deviations (with random seed 1) and its straight reference line, reproducing Figure 4.22. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a normal probability plot of the 10,000 bootstrap standard deviations, using seed 1, with its reference line. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -471,11 +471,11 @@ tibble(rep = 1:10000) |>
 
 ###
 
-Even though individual textbook price differences are strongly right-skewed, the *bootstrap distribution* of $s$ across $n = 73$ courses follows the normal reference line closely, validating the bootstrap-*t* confidence interval.
+The bootstrap needs independent observations, a sample of at least 30, and a nearly normal bootstrap distribution. The points follow the line closely, so the interval can be trusted.
 
 ### Exercise 11
 
-Replace the code in that chunk with a histogram of the 10,000 bootstrap standard deviations (with random seed `1`), adding vertical lines at the original sample standard deviation (\$14.26) and the 95% bootstrap-*t* interval bounds. Render.
+Replace the code in that chunk with a histogram of the 10,000 bootstrap standard deviations, using seed 1, with vertical lines at the original standard deviation and the two interval bounds. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -483,7 +483,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: one-sample-and-paired-t-inference-and-the-bootstrap-11
 #| echo: false
 learnr2::question(
-  "Replace the code in that chunk with a histogram of the 10,000 bootstrap standard deviations (with random seed 1), adding vertical lines at the original sample standard deviation ($14.26) and the 95% bootstrap-t interval bounds. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a histogram of the 10,000 bootstrap standard deviations, using seed 1, with vertical lines at the original standard deviation and the two interval bounds. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -512,11 +512,11 @@ boot_tbl |>
 
 ###
 
-Most resampled standard deviations fall smoothly between \$11 and \$17 around the original \$14.26 estimate, confirming that textbook savings vary widely from book to book rather than hovering tightly around the \$12.76 mean difference.
+Most resampled standard deviations fall between \$11 and \$17, around the original \$14.26. Textbook savings vary widely from book to book.
 
 ### Exercise 12
 
-Improve the bootstrap distribution histogram. Color the histogram cleanly with white bin borders, use a solid vertical line for the \$14.26 sample SD and dashed lines for the 95% interval bounds, format the x-axis in dollars and the y-axis with commas, and add a title, human-readable axis labels, a subtitle reporting the \$14.26 estimate and `(\$11.08, \$17.44)` 95% interval, and a source caption. Use a minimal theme. Render.
+Improve the plot. Make the line for the sample standard deviation solid and the bound lines dashed, and show the x-axis in dollars. Add a title, a subtitle that states the estimate and interval, a caption, and clear labels. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -524,7 +524,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: one-sample-and-paired-t-inference-and-the-bootstrap-12
 #| echo: false
 learnr2::question(
-  "Improve the bootstrap distribution histogram. Color the histogram cleanly with white bin borders, use a solid vertical line for the $14.26 sample SD and dashed lines for the 95% interval bounds, format the x-axis in dollars and the y-axis with commas, and add a title, human-readable axis labels, a subtitle reporting the $14.26 estimate and ($11.08, $17.44) 95% interval, and a source caption. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Make the line for the sample standard deviation solid and the bound lines dashed, and show the x-axis in dollars. Add a title, a subtitle that states the estimate and interval, a caption, and clear labels. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -567,9 +567,34 @@ boot_tbl |>
 
 ###
 
-When $n < 30$ or the bootstrap distribution itself is skewed, bootstrapping the standard deviation becomes unreliable—the exact reason *Introductory Statistics with Randomization and Simulation* postpones the bootstrap until Chapter 4 after laying down parametric diagnostics.
+When the sample is smaller than 30 or the bootstrap distribution is skewed, a bootstrap interval for the standard deviation is unreliable.
 
 ### Exercise 13
+
+Describe what this graphic shows.
+
+```{r}
+#| label: one-sample-and-paired-t-inference-and-the-bootstrap-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the standard deviations of 10,000 bootstrap samples of textbook price differences, in a bell shape centered near \$14. The sample standard deviation is \$14.26, and the 95% interval runs from \$11.08 to \$17.44.
+
+###
+
+A bootstrap resamples the data with replacement, so it can estimate the uncertainty of statistics that have no simple standard error formula.
+
+### Exercise 14
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -580,7 +605,7 @@ Analyze paired t-tests and bootstrap SD on UCLA textbooks
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: one-sample-and-paired-t-inference-and-the-bootstrap-13
+#| label: one-sample-and-paired-t-inference-and-the-bootstrap-14
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Analyze paired t-tests and bootstrap SD on UCLA textbooks In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -598,15 +623,15 @@ learnr2::question(
 
 ###
 
-When two samples come from separate, unpaired groups of individuals, we model $\bar{x}_1 - \bar{x}_2$ with $SE = \sqrt{s_1^2/n_1 + s_2^2/n_2}$ instead of subtracting row by row.
+When two samples come from separate, unpaired groups, we compare their means directly rather than subtracting row by row. The standard error then combines the variability of both groups.
 
 ## Two-sample t-tests, ANOVA, and Bonferroni comparisons
 
-This section tests independent two-group differences on `stem_cell` and `ncbirths`, then compares three or more group means simultaneously with *analysis of variance (ANOVA)* and the *Bonferroni correction* on `mlbbat10` and `classdata`.
+This section compares two independent groups with *t* tests, then compares three or more group means at once with *analysis of variance (ANOVA)*.
 
 ### Exercise 1
 
-Start a new chunk in `analysis.qmd` that computes `change = after - before` for each sheep in `stem_cell` (9 sheep randomized to embryonic stem cells `esc` and 9 to `ctrl` after a heart attack) and summarizes `n`, `mean_change`, and `sd_change` by `trmt`. Render.
+Start a new chunk that uses `stem_cell`, 18 sheep randomly given embryonic stem cells or a control after a heart attack. For each `trmt`, show the number of sheep and the mean and standard deviation of the change from `before` to `after`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -614,7 +639,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: two-sample-t-tests-anova-and-bonferroni-comparisons-1
 #| echo: false
 learnr2::question(
-  "Start a new chunk in analysis.qmd that computes change = after - before for each sheep in stem_cell (9 sheep randomized to embryonic stem cells esc and 9 to ctrl after a heart attack) and summarizes n, mean_change, and sd_change by trmt. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Start a new chunk that uses stem_cell, 18 sheep randomly given embryonic stem cells or a control after a heart attack. For each trmt, show the number of sheep and the mean and standard deviation of the change from before to after. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -637,11 +662,11 @@ stem_cell |>
 
 ###
 
-Heart pumping capacity rose by `+3.50` percentage points on average in the 9 `esc` sheep while falling by `-4.33` points in the 9 `ctrl` sheep, a point estimate of `7.83` percentage points.
+Heart pumping capacity rose by 3.50 percentage points on average in the stem cell sheep and fell by 4.33 points in the control sheep. That is a point estimate of 7.83 points.
 
 ### Exercise 2
 
-Compare the chapter's conservative $df = \min(n_1 - 1, n_2 - 1) = 8$ 95% *t* interval against the Welch two-sample *t* interval on `stem_cell`. Render.
+Replace the code in that chunk so that it compares two 95% *t* intervals for the difference in mean change: the chapter's conservative one, with 8 degrees of freedom, and the Welch interval that software computes. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -649,7 +674,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: two-sample-t-tests-anova-and-bonferroni-comparisons-2
 #| echo: false
 learnr2::question(
-  "Compare the chapter's conservative df = min(n_1 - 1, n_2 - 1) = 8 95% t interval against the Welch two-sample t interval on stem_cell. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it compares two 95% t intervals for the difference in mean change: the chapter's conservative one, with 8 degrees of freedom, and the Welch interval that software computes. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -677,11 +702,11 @@ tibble(
 
 ###
 
-Software's Welch degrees of freedom ($df = 12.2$, 95% CI `3.58` to `12.09`, $p = 0.00168$) are slightly narrower and more powerful than the hand-calculated $\min(n_1 - 1, n_2 - 1) = 8$ bound (`3.33` to `12.33`).
+Software's Welch method uses 12.2 degrees of freedom, so its interval is slightly narrower than the conservative one. Using the smaller sample size minus 1 is a safe choice when working by hand.
 
 ### Exercise 3
 
-Inspect newborn birth weights (`weight`, in pounds) by maternal smoking `habit` (`"nonsmoker"` versus `"smoker"`) in `ncbirths`. Replace the code in that chunk so that it drops rows missing `habit` or `weight` and summarizes `n`, `mean_weight`, `sd_weight`, `min_weight`, and `max_weight` by `habit`. Render.
+Turn to `ncbirths`. Replace the code in that chunk so that it drops rows missing `habit` or `weight` and shows, for each `habit`, the number of babies and the mean, standard deviation, minimum, and maximum `weight`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -689,7 +714,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: two-sample-t-tests-anova-and-bonferroni-comparisons-3
 #| echo: false
 learnr2::question(
-  "Inspect newborn birth weights (weight, in pounds) by maternal smoking habit (\"nonsmoker\" versus \"smoker\") in ncbirths. Replace the code in that chunk so that it drops rows missing habit or weight and summarizes n, mean_weight, sd_weight, min_weight, and max_weight by habit. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Turn to ncbirths. Replace the code in that chunk so that it drops rows missing habit or weight and shows, for each habit, the number of babies and the mean, standard deviation, minimum, and maximum weight. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -714,11 +739,11 @@ ncbirths |>
 
 ###
 
-Premature births near `1.0` pound create strong left skew in both groups, yet large sample sizes (`873` nonsmokers and `126` smokers, both well above 60) make the two-sample *t* distribution accurate.
+Premature births near 1 pound skew both groups to the left. With 873 nonsmokers and 126 smokers, the samples are large enough for the *t* distribution.
 
 ### Exercise 4
 
-Run the Welch two-sample *t* test of `weight` across `habit` on the non-missing rows of `ncbirths` and tidy its difference estimate, *T* statistic, degrees of freedom, p-value, and 95% confidence bounds. Render.
+Replace the code in that chunk so that it runs a two-sample *t* test of `weight` by `habit` and shows the means, difference, test statistic, degrees of freedom, p-value, and 95% interval. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -726,7 +751,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: two-sample-t-tests-anova-and-bonferroni-comparisons-4
 #| echo: false
 learnr2::question(
-  "Run the Welch two-sample t test of weight across habit on the non-missing rows of ncbirths and tidy its difference estimate, T statistic, degrees of freedom, p-value, and 95% confidence bounds. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it runs a two-sample t test of weight by habit and shows the means, difference, test statistic, degrees of freedom, p-value, and 95% interval. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -755,11 +780,11 @@ ncbirths |>
 
 ###
 
-Newborns of nonsmoking mothers weigh `0.316` pounds more on average (`7.14` versus `6.83` lbs, $T = 2.36$, $df = 171$, $p = 0.0195$), with a 95% confidence interval of `0.0515` to `0.580` pounds.
+Babies of nonsmoking mothers weigh 0.316 pounds more on average, with a p-value of 0.0195. The 95% interval for the difference stays above zero.
 
 ### Exercise 5
 
-Turn to Section 4.4's *analysis of variance (ANOVA)* on 2010 Major League Baseball batting records in `mlbbat10`. First count `position` across all 1,199 rows of `mlbbat10` alongside median `at_bat` to see what positions and sample sizes are in the raw package table. Render.
+Turn to `mlbbat10`, 2010 Major League Baseball batting records. Replace the code in that chunk so that it shows, for each `position`, the number of players and their median `at_bat`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -767,7 +792,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: two-sample-t-tests-anova-and-bonferroni-comparisons-5
 #| echo: false
 learnr2::question(
-  "Turn to Section 4.4's analysis of variance (ANOVA) on 2010 Major League Baseball batting records in mlbbat10. First count position across all 1,199 rows of mlbbat10 alongside median at_bat to see what positions and sample sizes are in the raw package table. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Turn to mlbbat10, 2010 Major League Baseball batting records. Replace the code in that chunk so that it shows, for each position, the number of players and their median at_bat. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -788,11 +813,11 @@ mlbbat10 |>
 
 ###
 
-Nearly half the rows in `mlbbat10` (`544` of `1,199`) are pitchers (`"P"`) with a median of just `1` at-bat, plus `8` unassigned `"-"`, which is why the chapter restricts its batting study to regular non-pitchers with `at_bat > 200` and groups `"1B"`, `"2B"`, `"3B"`, and `"SS"` into infielders (`"IF"`).
+Pitchers make up 544 of the 1,199 rows, with a median of just 1 at-bat. The chapter therefore studies only non-pitchers with more than 200 at-bats.
 
 ### Exercise 6
 
-Filter `mlbbat10` to non-pitchers with `at_bat > 200` (`"OF"`, `"1B"`, `"2B"`, `"3B"`, `"SS"`, `"DH"`, and `"C"`), collapse `"1B"`, `"2B"`, `"3B"`, and `"SS"` into `"IF"` to reproduce the chapter's 327 batters across `"OF"`, `"IF"`, `"DH"`, and `"C"`, and summarize `n`, `mean_obp`, and `sd_obp` by `pos_group`. Render.
+Replace the code in that chunk so that it keeps non-pitchers with more than 200 at-bats, groups `1B`, `2B`, `3B`, and `SS` into infielders, and shows the number of players and the mean and standard deviation of `obp` for each group. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -800,7 +825,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: two-sample-t-tests-anova-and-bonferroni-comparisons-6
 #| echo: false
 learnr2::question(
-  "Filter mlbbat10 to non-pitchers with at_bat > 200 (\"OF\", \"1B\", \"2B\", \"3B\", \"SS\", \"DH\", and \"C\"), collapse \"1B\", \"2B\", \"3B\", and \"SS\" into \"IF\" to reproduce the chapter's 327 batters across \"OF\", \"IF\", \"DH\", and \"C\", and summarize n, mean_obp, and sd_obp by pos_group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it keeps non-pitchers with more than 200 at-bats, groups 1B, 2B, 3B, and SS into infielders, and shows the number of players and the mean and standard deviation of obp for each group. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -826,11 +851,11 @@ mlbbat10 |>
 
 ###
 
-Designated hitters (`0.348`, $n = 14$) and catchers (`0.323`, $n = 39$) show the widest gap in sample on-base percentage, yet cherry-picking those two extreme groups after inspecting the table would be *data snooping* (or *data fishing*) that inflates Type 1 Errors.
+Designated hitters and catchers show the widest gap in on-base percentage, 0.348 versus 0.323. Picking those two groups to test after seeing the table would be *data snooping*, which inflates the Type 1 Error rate.
 
 ### Exercise 7
 
-Run the one-way ANOVA *F test* of `obp` across `pos_group` on those 327 MLB batters and tidy the ANOVA table to inspect `df`, `sumsq`, `meansq` ($MSG$ and $MSE$), `statistic` ($F = MSG / MSE$), and `p.value`. Render.
+Replace the code in that chunk so that it runs a one-way ANOVA of `obp` across those four groups. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -838,7 +863,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: two-sample-t-tests-anova-and-bonferroni-comparisons-7
 #| echo: false
 learnr2::question(
-  "Run the one-way ANOVA F test of obp across pos_group on those 327 MLB batters and tidy the ANOVA table to inspect df, sumsq, meansq (MSG and MSE), statistic (F = MSG / MSE), and p.value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it runs a one-way ANOVA of obp across those four groups. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -860,11 +885,11 @@ mlbbat10 |>
 
 ###
 
-Comparing the *mean square between groups* ($MSG = 0.00252$ on $df_G = 3$) to the within-group *mean square error* ($MSE = 0.00126$ on $df_E = 323$) gives $F = 1.99$ and an upper-tail p-value of `0.115`, so the 2010 batting data do not provide convincing evidence that true mean OBP differs by position.
+ANOVA compares the variability between group means with the variability within groups, giving F = 1.99 and a p-value of 0.115. The data do not show that mean on-base percentage differs by position.
 
 ### Exercise 8
 
-Now analyze `classdata`, Section 4.4.5's dataset of first-midterm scores (`m1`) across three lectures (`a`, `b`, `c`) of the same course ($n = 164$). Replace the code in that chunk so that it summarizes `n`, `mean_score`, and `sd_score` by `lecture` in `classdata`. Render.
+Turn to `classdata`, first midterm scores, `m1`, for 164 students in three lectures. Replace the code in that chunk so that it shows the number of students and the mean and standard deviation of `m1` for each `lecture`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -872,7 +897,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: two-sample-t-tests-anova-and-bonferroni-comparisons-8
 #| echo: false
 learnr2::question(
-  "Now analyze classdata, Section 4.4.5's dataset of first-midterm scores (m1) across three lectures (a, b, c) of the same course (n = 164). Replace the code in that chunk so that it summarizes n, mean_score, and sd_score by lecture in classdata. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Turn to classdata, first midterm scores, m1, for 164 students in three lectures. Replace the code in that chunk so that it shows the number of students and the mean and standard deviation of m1 for each lecture. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -894,11 +919,11 @@ classdata |>
 
 ###
 
-Within-lecture standard deviations are nearly identical (`13.9`, `13.8`, and `13.1`), satisfying ANOVA's constant-variance assumption while sample means range from `72.0` in Lecture B (`55` students) to `78.9` in Lecture C (`51` students).
+The standard deviations are nearly identical, about 13 to 14 points, which satisfies ANOVA's constant-variance condition. Means range from 72.0 in Lecture B to 78.9 in Lecture C.
 
 ### Exercise 9
 
-Run a one-way ANOVA of `m1` across `lecture` in `classdata` and tidy the ANOVA table to test $H_0: \mu_A = \mu_B = \mu_C$. Render.
+Replace the code in that chunk so that it runs a one-way ANOVA of `m1` across `lecture`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -906,7 +931,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: two-sample-t-tests-anova-and-bonferroni-comparisons-9
 #| echo: false
 learnr2::question(
-  "Run a one-way ANOVA of m1 across lecture in classdata and tidy the ANOVA table to test H_0: mu_A = mu_B = mu_C. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it runs a one-way ANOVA of m1 across lecture. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -923,11 +948,11 @@ aov(m1 ~ lecture, data = classdata) |>
 
 ###
 
-With $MSG = 645.1$ ($df_G = 2$), $MSE = 185.2$ ($df_E = 161$, so $s_{\text{pooled}} = \sqrt{185.2} = 13.61$), and $F = 3.48$ ($p = 0.0330 < 0.05$), we reject $H_0$ and conclude that average midterm scores are not identical across all three lectures.
+With F = 3.48 and a p-value of 0.0330, we reject the null hypothesis that all three lectures have the same mean score. ANOVA does not say which lectures differ.
 
 ### Exercise 10
 
-Follow up the significant ANOVA with all $K = 3(2)/2 = 3$ pairwise *multiple comparisons* using $s_{\text{pooled}}$ on $df = 161$ and the *Bonferroni correction* $\alpha^\star = 0.05 / 3 = 0.0167$, reproducing Example 4.39. Replace the code in that chunk so that for pairs A vs B, A vs C, and B vs C, it computes `diff`, pooled standard error `se_pooled`, `t_score`, raw two-sided `p_value`, and `significant_bonferroni = p_value < 0.05 / 3`. Render.
+Replace the code in that chunk so that it compares each pair of lectures with a *t* test that uses the pooled standard deviation, and flags which differences are significant after a Bonferroni correction for 3 comparisons. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -935,7 +960,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: two-sample-t-tests-anova-and-bonferroni-comparisons-10
 #| echo: false
 learnr2::question(
-  "Follow up the significant ANOVA with all K = 3(2)/2 = 3 pairwise multiple comparisons using s_pooled on df = 161 and the Bonferroni correction alpha* = 0.05 / 3 = 0.0167, reproducing Example 4.39. Replace the code in that chunk so that for pairs A vs B, A vs C, and B vs C, it computes diff, pooled standard error se_pooled, t_score, raw two-sided p_value, and significant_bonferroni = p_value < 0.05 / 3. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it compares each pair of lectures with a t test that uses the pooled standard deviation, and flags which differences are significant after a Bonferroni correction for 3 comparisons. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -972,44 +997,36 @@ combn(as.character(stats$lecture), 2, simplify = FALSE) |>
 
 ###
 
-Only Lecture B versus Lecture C (`diff = -6.98` points, $T = -2.64$, $p = 0.00916 < 0.0167$) clears the Bonferroni threshold, whereas Lecture A (`75.1`) sits in the middle and cannot be distinguished statistically from either B ($p = 0.222$) or C ($p = 0.144$).
+The *Bonferroni correction* divides 0.05 by the number of comparisons, here giving 0.0167. Only Lecture B versus Lecture C clears it, with a p-value of 0.00916.
 
 ### Exercise 11
 
-Plot side-by-side box plots of midterm score `m1` across `lecture` in `classdata`, matching Figure 4.19 of the chapter. Render.
-
-Take a screenshot of the plot in your rendered page and paste it below.
+In your own words, what does the Bonferroni correction do?
 
 ```{r}
 #| label: two-sample-t-tests-anova-and-bonferroni-comparisons-11
 #| echo: false
 learnr2::question(
-  "Plot side-by-side box plots of midterm score m1 across lecture in classdata, matching Figure 4.19 of the chapter. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "In your own words, what does the Bonferroni correction do?",
   type = "reflection",
-  allow_image = TRUE,
+  allow_audio = TRUE,
   allow_text = FALSE,
+  max_seconds = 45,
   show_text = FALSE
 )
 ```
 
 ###
 
-```{r}
-#| label: two-sample-t-tests-anova-and-bonferroni-comparisons-11-answer
-#| echo: true
-#| fig-alt: "Side-by-side box plots of midterm exam scores m1 across lectures a, b, and c for 164 students. All three lectures have similar spread around interquartile ranges of roughly 18 to 20 points and no extreme outliers, with lecture c shifted highest near 80 and lecture b lowest near 72."
-classdata |>
-  ggplot(aes(x = lecture, y = m1)) +
-  geom_boxplot()
-```
+The Bonferroni correction makes each test stricter when we run many comparisons. It divides the significance level by the number of comparisons, so with 3 comparisons each test uses 0.0167.
 
 ###
 
-The three boxes have comparable heights and symmetric whiskers with no extreme outliers, visually confirming both the normality and constant-variance conditions behind our ANOVA table.
+Without a correction, running many tests makes at least one false positive likely.
 
 ### Exercise 12
 
-Improve the `classdata` comparison plot. Relabel lectures as `"Lecture A"`, `"Lecture B"`, and `"Lecture C"`, overlay jittered student points (with random seed `1`) and larger diamond markers for the lecture means that ANOVA actually tests, and add a title, human-readable axis labels, a subtitle reporting the ANOVA and Bonferroni results, and a source caption. Use a minimal theme. Render.
+Replace the code in that chunk with side-by-side box plots of `m1` for each `lecture`. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -1017,7 +1034,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: two-sample-t-tests-anova-and-bonferroni-comparisons-12
 #| echo: false
 learnr2::question(
-  "Improve the classdata comparison plot. Relabel lectures as \"Lecture A\", \"Lecture B\", and \"Lecture C\", overlay jittered student points (with random seed 1) and larger diamond markers for the lecture means that ANOVA actually tests, and add a title, human-readable axis labels, a subtitle reporting the ANOVA and Bonferroni results, and a source caption. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with side-by-side box plots of m1 for each lecture. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1029,6 +1046,39 @@ learnr2::question(
 
 ```{r}
 #| label: two-sample-t-tests-anova-and-bonferroni-comparisons-12-answer
+#| echo: true
+#| fig-alt: "Side-by-side box plots of midterm exam scores m1 across lectures a, b, and c for 164 students. All three lectures have similar spread around interquartile ranges of roughly 18 to 20 points and no extreme outliers, with lecture c shifted highest near 80 and lecture b lowest near 72."
+classdata |>
+  ggplot(aes(x = lecture, y = m1)) +
+  geom_boxplot()
+```
+
+###
+
+The three boxes have similar heights and no extreme outliers. That supports the normality and constant-variance conditions behind ANOVA.
+
+### Exercise 13
+
+Improve the plot. Label the lectures in full, add the individual scores as jittered points with seed 1, and mark each lecture's mean. Add a title, a subtitle that states the ANOVA and Bonferroni results, a caption, and clear labels. Use a minimal theme. Render.
+
+Take a screenshot of the plot in your rendered page and paste it below.
+
+```{r}
+#| label: two-sample-t-tests-anova-and-bonferroni-comparisons-13
+#| echo: false
+learnr2::question(
+  "Improve the plot. Label the lectures in full, add the individual scores as jittered points with seed 1, and mark each lecture's mean. Add a title, a subtitle that states the ANOVA and Bonferroni results, a caption, and clear labels. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  type = "reflection",
+  allow_image = TRUE,
+  allow_text = FALSE,
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: two-sample-t-tests-anova-and-bonferroni-comparisons-13-answer
 #| echo: true
 #| fig-alt: "Box plots with jittered individual student scores and diamond mean markers across Lecture A (mean 75.1), Lecture B (mean 72.0), and Lecture C (mean 78.9) for 164 students. One-way ANOVA detects overall differences (F = 3.48, p = 0.033), with Bonferroni pairwise comparisons isolating Lecture C's 7.0-point advantage over Lecture B (p = 0.0092)."
 set.seed(1)
@@ -1050,13 +1100,38 @@ classdata |>
 
 ###
 
-Box plots display medians and quartiles while ANOVA tests group *means* (marked by the diamonds): showing both alongside the raw observations lets readers verify assumptions and see the 7.0-point gap between Lecture B and Lecture C at a glance.
+Box plots show medians and quartiles, while ANOVA tests *means*, which the diamonds mark. Showing both with the raw scores lets readers check the conditions and see the gap between Lectures B and C.
+
+### Exercise 14
+
+Describe what this graphic shows.
+
+```{r}
+#| label: two-sample-t-tests-anova-and-bonferroni-comparisons-14
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows first midterm scores in three lectures, with each student's score as a point and each lecture's mean as a red diamond. Lecture C has the highest mean, 78.9, and Lecture B the lowest, 72.0, a gap of about 7 points.
+
+###
+
+Jittering spreads overlapping points sideways, so that every student's score is visible.
 
 ## Summary
 
-This tutorial covered Chapter 4: Inference for Numerical Data from [*Introductory Statistics with Randomization and Simulation*](https://www.openintro.org/book/isrs/) (1st edition) by David M Diez, Christopher D Barr, and Mine Çetinkaya-Rundel. You have learned how the *t* distribution models one-sample, paired, and two-sample means, how bootstrapping quantifies the uncertainty of a sample standard deviation, and how analysis of variance (ANOVA) and the Bonferroni correction compare means across many groups at once.
+This tutorial covered Chapter 4: Inference for Numerical Data from [*Introductory Statistics with Randomization and Simulation*](https://www.openintro.org/book/isrs/) (1st edition) by David M Diez, Christopher D Barr, and Mine Çetinkaya-Rundel. You have learned to use the *t* distribution for one, paired, and two-sample means, the bootstrap for a standard deviation, and ANOVA for many means at once.
 
-For the marine toxicology study behind the Taiji Risso's dolphin example, read Endo and Haraguchi's 2009 paper "[High Mercury Levels in Hair Samples from Residents of Taiji](https://doi.org/10.1016/j.marpolbul.2009.01.003)" in *Marine Pollution Bulletin*. For a deeper statistical treatment of the bootstrap beyond the standard deviation, read Bradley Efron and Trevor Hastie's [*Computer Age Statistical Inference*](https://hastie.su.domains/CASI/).
+For the dolphin mercury example, read Endo and Haraguchi's 2009 paper "[High Mercury Levels in Hair Samples from Residents of Taiji](https://doi.org/10.1016/j.marpolbul.2009.01.003)." For more on the bootstrap, read Efron and Hastie's [*Computer Age Statistical Inference*](https://hastie.su.domains/CASI/).
 
 Many sentences in this tutorial come from the chapter, used under the book's [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
 
@@ -1082,7 +1157,7 @@ Your answer should look like `https://github.com/your-github-username/inference-
 
 ###
 
-Your report pairs a 10,000-resample bootstrap distribution for textbook price dispersion with an ANOVA and Bonferroni multiple-comparison study of course exam scores.
+A paired analysis works on the differences within each pair, while a two-sample analysis compares two separate groups.
 
 ### Exercise 2
 
@@ -1110,7 +1185,7 @@ Your answer should look like `https://your-github-username.github.io/inference-n
 
 ###
 
-One-sample, paired, and two-sample *t*-methods handle single and two-group means, ANOVA and Bonferroni comparisons protect error rates across $k$ groups, and the bootstrap extends inference to parameters like $\sigma$ when $n \ge 30$.
+The *t* methods handle one or two means, ANOVA compares many means at once, and the bootstrap extends inference to statistics like the standard deviation.
 
 ## Your Answers
 

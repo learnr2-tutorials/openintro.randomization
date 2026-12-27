@@ -30,7 +30,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers Chapter 6: Multiple and Logistic Regression from [*Introductory Statistics with Randomization and Simulation*](https://www.openintro.org/book/isrs/) (1st edition) by David M Diez, Christopher D Barr, and Mine Çetinkaya-Rundel. You will learn how multiple regression controls for collinear predictors, how adjusted $R^2$ and backward elimination prune unhelpful variables, how residual plots check model assumptions, and how logistic regression models binary spam probabilities and classification cutoffs.
+This tutorial covers Chapter 6: Multiple and Logistic Regression from [*Introductory Statistics with Randomization and Simulation*](https://www.openintro.org/book/isrs/) (1st edition) by David M Diez, Christopher D Barr, and Mine Çetinkaya-Rundel. You will learn to fit and prune a multiple regression, check its residuals, and build a logistic regression spam filter. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -68,7 +68,7 @@ analysis_files
 
 ###
 
-*Multiple regression* extends two-variable linear regression to model one numerical outcome against $k$ simultaneous predictors ($\hat{y} = \beta_0 + \beta_1 x_1 + \cdots + \beta_k x_k$), while *logistic regression* models the log-odds of a two-level categorical outcome.
+*Multiple regression* models one numerical outcome with several predictors at once, while *logistic regression* models the log-odds of a two-level outcome.
 
 ### Exercise 2
 
@@ -97,15 +97,15 @@ library(broom)
 
 ###
 
-**openintro** supplies both Chapter 6 datasets: `mariokart` (141 single-game eBay auctions after excluding the two multi-game bundles over \$100) and `email` (3,921 incoming email messages).
+**openintro** supplies both datasets: `mariokart`, 141 single-game eBay auctions once two bundles over \$100 are removed, and `email`, 3,921 incoming messages.
 
 ## Multiple regression, model selection, and diagnostics on Mario Kart
 
-In Chapter 5, a single-predictor regression estimated that new *Mario Kart* games sold for \$10.90 more than used games. This section tests whether that \$10.90 gap was confounded by bundled Wii steering `wheels`, compares p-value and *adjusted $R^2$* model selection, and audits residual diagnostics.
+In Chapter 5, a single-predictor regression found that new *Mario Kart* games sold for \$10.90 more than used ones. This section asks how much of that gap came from bundled Wii `wheels`, then selects and checks a model.
 
 ### Exercise 1
 
-Add a chunk to `analysis.qmd` that filters `mariokart` to `total_pr < 100` (141 single-game auctions) and summarizes, for each `cond` (`"new"` and `"used"`), the auction count `n`, mean `total_pr`, mean `wheels`, mean `duration`, and proportion using a `stock_photo` (`stock_photo == "yes"`). Render.
+Add a chunk to `analysis.qmd` that keeps the 141 single-game auctions in `mariokart`, those under \$100, and shows for each `cond` the count, the means of `total_pr`, `wheels`, and `duration`, and the share with a stock photo. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -113,7 +113,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: multiple-regression-model-selection-and-diagnostics-on-mario-kart-1
 #| echo: false
 learnr2::question(
-  "Add a chunk to analysis.qmd that filters mariokart to total_pr < 100 (141 single-game auctions) and summarizes, for each cond (\"new\" and \"used\"), the auction count n, mean total_pr, mean wheels, mean duration, and proportion using a stock_photo (stock_photo == \"yes\"). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Add a chunk to analysis.qmd that keeps the 141 single-game auctions in mariokart, those under $100, and shows for each cond the count, the means of total_pr, wheels, and duration, and the share with a stock photo. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -138,11 +138,11 @@ mariokart |>
 
 ###
 
-New games come with nearly twice as many plastic Wii steering wheels on average (`1.58` versus `0.841` wheels), run shorter auctions (`3.14` versus `4.22` days), and use stock photos far more often (`89.8%` versus `63.4%`). Predictors correlated with each other like `cond` and `wheels` are called *collinear*, meaning the simple \$10.90 condition premium absorbed the value of extra wheels!
+New games come with almost twice as many Wii wheels on average, 1.58 versus 0.841. Predictors that are correlated with each other, like `cond` and `wheels`, are *collinear*, so part of the simple \$10.90 premium for new games came from the wheels.
 
 ### Exercise 2
 
-Fit the *full model* regressing `total_pr` on `cond_new` (`1` when `cond == "new"`, else `0`), `stock_yes` (`1` when `stock_photo == "yes"`, else `0`), `duration`, and `wheels` across the 141 single-game auctions (`total_pr < 100`), and display the tidy coefficient table to reproduce Table 6.4 of the chapter. Render.
+Replace the code in that chunk so that it fits the *full model*, a regression of `total_pr` on `cond`, `stock_photo`, `duration`, and `wheels`, with `cond` and `stock_photo` coded as 0/1 indicators. Show the tidy coefficients. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -150,7 +150,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: multiple-regression-model-selection-and-diagnostics-on-mario-kart-2
 #| echo: false
 learnr2::question(
-  "Fit the full model regressing total_pr on cond_new (1 when cond == \"new\", else 0), stock_yes (1 when stock_photo == \"yes\", else 0), duration, and wheels across the 141 single-game auctions (total_pr < 100), and display the tidy coefficient table to reproduce Table 6.4 of the chapter. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it fits the full model, a regression of total_pr on cond, stock_photo, duration, and wheels, with cond and stock_photo coded as 0/1 indicators. Show the tidy coefficients. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -173,11 +173,11 @@ mariokart |>
 
 ###
 
-Holding `wheels` (`+\$7.29` per wheel, $p = 5.9 \times 10^{-26}$), `stock_yes`, and `duration` constant cuts the estimated premium for a new game more than in half—from \$10.90 down to \$5.13 (`SE = 1.05`, $T = 4.88$). Meanwhile neither `duration` ($p = 0.888$) nor `stock_yes` ($p = 0.308$) is statistically distinguishable from zero.
+Holding the other predictors constant cuts the estimated premium for a new game from \$10.90 to \$5.13. Each wheel adds \$7.29, while `duration` and `stock_yes` are not significant.
 
 ### Exercise 3
 
-Verify Guided Practice 6.4 on the 4-predictor full model (`total_pr < 100`) by displaying the first auction's `total_pr`, `cond_new`, `stock_yes`, `duration`, `wheels`, fitted value `.fitted`, and residual `.resid`. Render.
+Replace the code in that chunk so that it shows the first auction's `total_pr`, its four predictor values, and its fitted value and residual from the full model. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -185,7 +185,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: multiple-regression-model-selection-and-diagnostics-on-mario-kart-3
 #| echo: false
 learnr2::question(
-  "Verify Guided Practice 6.4 on the 4-predictor full model (total_pr < 100) by displaying the first auction's total_pr, cond_new, stock_yes, duration, wheels, fitted value .fitted, and residual .resid. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it shows the first auction's total_pr, its four predictor values, and its fitted value and residual from the full model. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -211,11 +211,11 @@ lm(total_pr ~ cond_new + stock_yes + duration + wheels, data = mk_full) |>
 
 ###
 
-For auction 1 (new game, stock photo, 3 days, 1 wheel), the full model predicts `36.21 + 5.13 + 1.08 - 3(0.0268) + 7.29 = \$49.63`, leaving residual `51.55 - 49.63 = +\$1.92`.
+The model predicts \$49.63 for the first auction, which sold for \$51.55. Its residual is the difference, \$1.92.
 
 ### Exercise 4
 
-Verify Guided Practices 6.7 and 6.8 on the 4-predictor full model (`n = 141`, `k = 4`) by computing the variance of `total_pr` (`var_y`), the variance of the residuals (`var_e`), unadjusted `r2 = 1 - var_e / var_y`, and *adjusted $R^2$* `adj_r2 = 1 - (var_e / var_y) * ((141 - 1) / (141 - 4 - 1))`. Render.
+Replace the code in that chunk so that it computes the variance of `total_pr`, the variance of the full model's residuals, R-squared, and adjusted R-squared, using 141 auctions and 4 predictors. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -223,7 +223,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: multiple-regression-model-selection-and-diagnostics-on-mario-kart-4
 #| echo: false
 learnr2::question(
-  "Verify Guided Practices 6.7 and 6.8 on the 4-predictor full model (n = 141, k = 4) by computing the variance of total_pr (var_y), the variance of the residuals (var_e), unadjusted r2 = 1 - var_e / var_y, and adjusted R^2 adj_r2 = 1 - (var_e / var_y) * ((141 - 1) / (141 - 4 - 1)). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it computes the variance of total_pr, the variance of the full model's residuals, R-squared, and adjusted R-squared, using 141 auctions and 4 predictors. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -252,11 +252,11 @@ tibble(
 
 ###
 
-With outcome variance `83.06` and residual variance `23.34`, unadjusted $R^2$ is `0.7190` while *adjusted $R^2$* scales by $(n - 1) / (n - k - 1) = 140 / 136$ to give `0.7108`, penalizing predictors that do not earn their extra degree of freedom.
+*Adjusted R-squared*, 0.7108, is a little lower than R-squared, 0.7190. It penalizes predictors that do not earn their place in the model.
 
 ### Exercise 5
 
-Perform the first step of p-value *backward-elimination*: drop `duration` (which had the largest non-significant p-value, `0.888`), refit `total_pr` on `cond_new`, `stock_yes`, and `wheels`, and display the tidy 3-predictor coefficient table to reproduce Table 6.6. Render.
+Start backward elimination by dropping `duration`, the predictor with the largest p-value. Replace the code in that chunk so that it refits the model with the other three predictors and shows the tidy coefficients. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -264,7 +264,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: multiple-regression-model-selection-and-diagnostics-on-mario-kart-5
 #| echo: false
 learnr2::question(
-  "Perform the first step of p-value backward-elimination: drop duration (which had the largest non-significant p-value, 0.888), refit total_pr on cond_new, stock_yes, and wheels, and display the tidy 3-predictor coefficient table to reproduce Table 6.6. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Start backward elimination by dropping duration, the predictor with the largest p-value. Replace the code in that chunk so that it refits the model with the other three predictors and shows the tidy coefficients. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -287,11 +287,11 @@ mariokart |>
 
 ###
 
-Refitting after each elimination is essential because collinearity shifts remaining p-values: `stock_yes`'s p-value drops slightly from `0.308` to `0.275`, still well above `0.05`.
+Refit after each step of *backward elimination*, because collinearity shifts the remaining p-values. The p-value for `stock_yes` moves from 0.308 to 0.275, still well above 0.05.
 
 ### Exercise 6
 
-Complete backward elimination by dropping `stock_yes` as well (leaving `cond_new` and `wheels`), and compare `r.squared`, `adj.r.squared`, residual standard error `sigma`, and `df.residual` across all three candidate models (`4`, `3`, and `2` predictors). Render.
+Replace the code in that chunk so that it also drops `stock_yes` and compares R-squared, adjusted R-squared, residual standard error, and residual degrees of freedom for the 4-, 3-, and 2-predictor models. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -299,7 +299,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: multiple-regression-model-selection-and-diagnostics-on-mario-kart-6
 #| echo: false
 learnr2::question(
-  "Complete backward elimination by dropping stock_yes as well (leaving cond_new and wheels), and compare r.squared, adj.r.squared, residual standard error sigma, and df.residual across all three candidate models (4, 3, and 2 predictors). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it also drops stock_yes and compares R-squared, adjusted R-squared, residual standard error, and residual degrees of freedom for the 4-, 3-, and 2-predictor models. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -328,11 +328,11 @@ bind_rows(
 
 ###
 
-Notice how the two selection criteria diverge slightly on `stock_yes`: adjusted-$R^2$ selection peaks at `0.7128` (keeping `stock_yes` since $|T| = 1.10 > 1$), whereas p-value backward-elimination ($\alpha = 0.05$) chooses the simpler 2-predictor model $\widehat{\text{Price}} = 36.78 + 5.58 \cdot \text{New} + 7.23 \cdot \text{Wheels}$ (`adj.r.squared = 0.7124`).
+Adjusted R-squared is highest for the 3-predictor model, 0.7128, while p-value elimination picks the 2-predictor model. The two methods of *model selection* can disagree.
 
 ### Exercise 7
 
-Check Section 6.3's constant-variance and independence diagnostics on the 2-predictor model (`cond_new` and `wheels`) by computing the minimum residual, maximum residual, correlation between absolute residuals and fitted values, and lag-1 correlation of residuals in collection order. Render.
+Replace the code in that chunk so that it checks the 2-predictor model, `cond` and `wheels`, for constant variance and independence: the smallest and largest residuals, the correlation of absolute residuals with fitted values, and the correlation of consecutive residuals. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -340,7 +340,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: multiple-regression-model-selection-and-diagnostics-on-mario-kart-7
 #| echo: false
 learnr2::question(
-  "Check Section 6.3's constant-variance and independence diagnostics on the 2-predictor model (cond_new and wheels) by computing the minimum residual, maximum residual, correlation between absolute residuals and fitted values, and lag-1 correlation of residuals in collection order. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it checks the 2-predictor model, cond and wheels, for constant variance and independence: the smallest and largest residuals, the correlation of absolute residuals with fitted values, and the correlation of consecutive residuals. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -367,11 +367,11 @@ tibble(
 
 ###
 
-Both `cor_abs_resid_fitted` (`0.030`) and `lag1_order_corr` (`0.034`) sit right near zero with residuals bounded between `-\$13.2` and `+\$15.4`, confirming nearly constant variance and independent auction errors.
+Both correlations sit near zero, 0.030 and 0.034. That supports constant variance and independent errors.
 
 ### Exercise 8
 
-Now check linearity against `wheels` (`0` through `4`), where Figure 6.5 spotted subtle curvature. Replace the code in that chunk so that it augments `fit_2` and summarizes `n`, `mean_price`, `mean_fitted`, and `mean_resid` for each value of `wheels`. Render.
+Replace the code in that chunk so that it shows, for each number of `wheels`, the count of auctions and the mean price, fitted value, and residual from the 2-predictor model. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -379,7 +379,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: multiple-regression-model-selection-and-diagnostics-on-mario-kart-8
 #| echo: false
 learnr2::question(
-  "Now check linearity against wheels (0 through 4), where Figure 6.5 spotted subtle curvature. Replace the code in that chunk so that it augments fit_2 and summarizes n, mean_price, mean_fitted, and mean_resid for each value of wheels. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it shows, for each number of wheels, the count of auctions and the mean price, fitted value, and residual from the 2-predictor model. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -408,11 +408,11 @@ lm(total_pr ~ cond_new + wheels, data = mk_2) |>
 
 ###
 
-Residuals bow positive at 2 wheels (`+\$1.53`, 34 auctions) and negative at 3 wheels (`-\$3.26`, 10 auctions), showing mild diminishing marginal returns on a third wheel! As George Box wrote, "All models are wrong, but some are useful"—and reporting that slight bowing keeps buyers and sellers informed.
+Residuals are positive at 2 wheels and negative at 3, a sign of mild curvature. As George Box wrote, "All models are wrong, but some are useful."
 
 ### Exercise 9
 
-Test whether adding a quadratic wheel count term (`wheels` squared) captures that bowing by regressing `total_pr` on `cond_new`, `wheels`, and `wheels^2` and displaying the tidy coefficients alongside adjusted $R^2$. Render.
+Replace the code in that chunk so that it adds the square of `wheels` to the 2-predictor model and shows the tidy coefficients with adjusted R-squared. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -420,7 +420,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: multiple-regression-model-selection-and-diagnostics-on-mario-kart-9
 #| echo: false
 learnr2::question(
-  "Test whether adding a quadratic wheel count term (wheels squared) captures that bowing by regressing total_pr on cond_new, wheels, and wheels^2 and displaying the tidy coefficients alongside adjusted R^2. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it adds the square of wheels to the 2-predictor model and shows the tidy coefficients with adjusted R-squared. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -442,11 +442,11 @@ tidy(fit_quad) |>
 
 ###
 
-The negative quadratic term `-1.35 * wheels^2` ($p = 0.0050$) confirms diminishing returns per extra wheel and lifts adjusted $R^2$ from `0.712` to `0.727`.
+The negative squared term, -1.35, means each extra wheel adds a little less than the one before. Adjusted R-squared rises from 0.712 to 0.727.
 
 ### Exercise 10
 
-Plot `total_pr` against `wheels` across the 141 single-game auctions (`total_pr < 100`) of `mariokart` colored by `cond`, overlaying the two parallel fitted lines from regressing `total_pr` on `cond` and `wheels`. Render.
+Replace the code in that chunk with a scatterplot of `total_pr` against `wheels` for the 141 auctions, colored by `cond`, with the two parallel fitted lines from regressing `total_pr` on `cond` and `wheels`. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -454,7 +454,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: multiple-regression-model-selection-and-diagnostics-on-mario-kart-10
 #| echo: false
 learnr2::question(
-  "Plot total_pr against wheels across the 141 single-game auctions (total_pr < 100) of mariokart colored by cond, overlaying the two parallel fitted lines from regressing total_pr on cond and wheels. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a scatterplot of total_pr against wheels for the 141 auctions, colored by cond, with the two parallel fitted lines from regressing total_pr on cond and wheels. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -478,11 +478,11 @@ lm(total_pr ~ cond + wheels, data = mk_plot) |>
 
 ###
 
-Without horizontal jitter, many of the 141 auctions stack directly on top of one another at integer wheel counts `0`, `1`, and `2`, hiding how densely `new` games cluster at 1 and 2 wheels while `used` games cluster at 0 and 1 wheel.
+The points stack on top of each other at whole numbers of wheels. That hides how many new games have 1 or 2 wheels while used games have 0 or 1.
 
 ### Exercise 11
 
-Improve the Mario Kart multiple-regression plot. Capitalize `cond` (`"New"` and `"Used"`), add slight horizontal jitter (with random seed `1`) to the auction points while keeping clean unjittered parallel model lines, format the y-axis in dollars, set integer breaks `0` through `4` on the x-axis, and add a title, human-readable axis and legend labels, a subtitle stating the \$7.23 wheel slope and \$5.58 new-game shift, and a source caption noting the 2 excluded multi-game bundles. Use a minimal theme. Render.
+Improve the plot. Jitter the points sideways a little, using seed 1, but keep the lines straight. Show the y-axis in dollars and whole numbers of wheels. Add a title, a subtitle that states the two effects, a caption, and clear labels. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -490,7 +490,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: multiple-regression-model-selection-and-diagnostics-on-mario-kart-11
 #| echo: false
 learnr2::question(
-  "Improve the Mario Kart multiple-regression plot. Capitalize cond (\"New\" and \"Used\"), add slight horizontal jitter (with random seed 1) to the auction points while keeping clean unjittered parallel model lines, format the y-axis in dollars, set integer breaks 0 through 4 on the x-axis, and add a title, human-readable axis and legend labels, a subtitle stating the $7.23 wheel slope and $5.58 new-game shift, and a source caption noting the 2 excluded multi-game bundles. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Jitter the points sideways a little, using seed 1, but keep the lines straight. Show the y-axis in dollars and whole numbers of wheels. Add a title, a subtitle that states the two effects, a caption, and clear labels. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -530,9 +530,34 @@ aug_mk |>
 
 ###
 
-Controlling for `wheels` explains why naive two-group comparisons can mislead in observational markets: half of the apparent \$10.90 "new game" premium was actually buyers paying \$7.23 apiece for bundled plastic steering wheels!
+Comparing two groups alone can mislead in observational data. About half of the apparent \$10.90 premium for new games was buyers paying for bundled wheels.
 
 ### Exercise 12
+
+Describe what this graphic shows.
+
+```{r}
+#| label: multiple-regression-model-selection-and-diagnostics-on-mario-kart-12
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows auction prices against the number of Wii wheels for 141 Mario Kart games, colored by condition, with two parallel lines. Each wheel adds \$7.23, and a new game adds \$5.58 at the same number of wheels.
+
+###
+
+Parallel lines mean the model gives new games the same \$5.58 bonus at every number of wheels.
+
+### Exercise 13
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -543,7 +568,7 @@ Model Mario Kart auctions with multiple regression
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: multiple-regression-model-selection-and-diagnostics-on-mario-kart-12
+#| label: multiple-regression-model-selection-and-diagnostics-on-mario-kart-13
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Model Mario Kart auctions with multiple regression In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -561,15 +586,15 @@ learnr2::question(
 
 ###
 
-When the outcome itself is binary (`0` or `1`, like regular mail versus spam), a straight line can predict probabilities below `0` or above `1`, so we switch to a *generalized linear model* with a *logit transformation*.
+When the outcome is 0 or 1, like spam or not, a straight line can predict probabilities below 0 or above 1. *Logistic regression* fixes this by modeling the log-odds instead.
 
 ## Logistic regression and building an email spam filter
 
-*Logistic regression* models the log-odds $\log_e(p_i / (1 - p_i)) = \beta_0 + \beta_1 x_{1,i} + \cdots + \beta_k x_{k,i}$ so every predicted probability $p_i = e^{\eta_i} / (1 + e^{\eta_i})$ stays strictly between 0 and 1. This section reproduces the spam filter on all 3,921 messages in `email` and audits its calibration and false-positive trade-offs.
+*Logistic regression* models the log-odds of an outcome, so every predicted probability stays between 0 and 1. This section builds a spam filter from the 3,921 messages in `email`.
 
 ### Exercise 1
 
-Start a new chunk in `analysis.qmd` that summarizes total messages `messages`, spam count (`spam == "1"`), and baseline spam rate `spam_rate` in `email`. Render.
+Start a new chunk that shows the number of messages in `email`, the number that are spam, and the spam rate. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -577,7 +602,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: logistic-regression-and-building-an-email-spam-filter-1
 #| echo: false
 learnr2::question(
-  "Start a new chunk in analysis.qmd that summarizes total messages, spam count (spam == \"1\"), and baseline spam rate spam_rate in email. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Start a new chunk that shows the number of messages in email, the number that are spam, and the spam rate. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -598,11 +623,11 @@ email |>
 
 ###
 
-Only 9.36% (`367` of `3,921`) of incoming messages in `email` are spam, so an overly aggressive filter risks burying far more legitimate correspondence than spam.
+Only 9.36% of messages are spam. A filter that is too aggressive will bury far more good mail than spam.
 
 ### Exercise 2
 
-Inspect how `cc`, `attach`, `dollar`, `inherit`, and `password` are stored in `email` by summarizing the maximum value `max_count` and the proportion strictly greater than zero `prop_present` for each of those five columns. Render.
+Replace the code in that chunk so that it shows, for each of `cc`, `attach`, `dollar`, `inherit`, and `password`, the maximum value and the proportion of messages above zero. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -610,7 +635,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: logistic-regression-and-building-an-email-spam-filter-2
 #| echo: false
 learnr2::question(
-  "Inspect how cc, attach, dollar, inherit, and password are stored in email by summarizing the maximum value max_count and the proportion strictly greater than zero prop_present for each of those five columns. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it shows, for each of cc, attach, dollar, inherit, and password, the maximum value and the proportion of messages above zero. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -633,11 +658,11 @@ email |>
 
 ###
 
-Auditing column types catches a crucial quirk in **openintro**'s `email` tibble: `cc` (up to `68` recipients!), `dollar` (up to `64` mentions!), `attach` (up to `21`), `inherit` (up to `9`), and `password` (up to `22`) are integer counts rather than `0`/`1` indicators, so we convert positive counts (`> 0`) to `1` to match Table 6.8's indicator predictors and avoid extreme count leverage!
+These five columns hold counts, such as up to 68 `cc` recipients, not 0/1 indicators. To match the book, we turn any count above zero into 1.
 
 ### Exercise 3
 
-Fit Example 6.13's single-predictor logistic regression of `spam` on `to_multiple` in `email` and display the tidy log-odds summary. Render.
+Replace the code in that chunk so that it fits a logistic regression of `spam` on `to_multiple` and shows the tidy coefficients. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -645,7 +670,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: logistic-regression-and-building-an-email-spam-filter-3
 #| echo: false
 learnr2::question(
-  "Fit Example 6.13's single-predictor logistic regression of spam on to_multiple in email and display the tidy log-odds summary. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it fits a logistic regression of spam on to_multiple and shows the tidy coefficients. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -662,11 +687,11 @@ glm(spam ~ to_multiple, data = email, family = binomial) |>
 
 ###
 
-Unlike linear regression's *t* tests, logistic regression reports normal $Z$ statistics (`-37.7` and `-6.09`) for the log-odds equation $\log(p_i / (1 - p_i)) = -2.12 - 1.81 \cdot \text{to\_multiple}$.
+The fitted model is log-odds = -2.12 - 1.81 times `to_multiple`. Logistic regression reports Z statistics rather than *t* statistics.
 
 ### Exercise 4
 
-Convert those fitted log-odds into predicted spam probabilities $e^{\eta} / (1 + e^{\eta})$ when `to_multiple` is `"0"` (single recipient) versus `"1"` (multiple recipients). Render.
+Replace the code in that chunk so that it converts that model's log-odds into predicted spam probabilities for emails sent to one recipient and to several. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -674,7 +699,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: logistic-regression-and-building-an-email-spam-filter-4
 #| echo: false
 learnr2::question(
-  "Convert those fitted log-odds into predicted spam probabilities exp(eta) / (1 + exp(eta)) when to_multiple is \"0\" (single recipient) versus \"1\" (multiple recipients). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it converts that model's log-odds into predicted spam probabilities for emails sent to one recipient and to several. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -696,11 +721,11 @@ tibble(to_multiple = factor(c("0", "1"), levels = levels(email$to_multiple))) |>
 
 ###
 
-An email sent to one address has log-odds `-2.12` ($\hat{p} = 10.7\%$ spam), whereas an email addressed to multiple recipients drops to log-odds `-3.93` ($\hat{p} = 1.92\%$ spam).
+An email to one address has a 10.7% predicted chance of being spam. An email to several recipients has only 1.92%.
 
 ### Exercise 5
 
-Build the `0`/`1` indicator dataset for all 10 predictors in Table 6.8 (`to_multiple`, `winner`, `format`, `re_subj`, `exclaim_subj`, plus `> 0` indicators for `cc`, `attach`, `dollar`, `inherit`, and `password`), fit the full 10-predictor logistic regression for `spam`, and display its tidy summary to reproduce Table 6.9 of the chapter. Render.
+Replace the code in that chunk so that it fits a logistic regression of `spam` on the chapter's 10 predictors: `to_multiple`, `winner`, `format`, `re_subj`, `exclaim_subj`, `cc`, `attach`, `dollar`, `inherit`, and `password`, with each of the last five turned into a 0/1 indicator of a count above zero. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -708,7 +733,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: logistic-regression-and-building-an-email-spam-filter-5
 #| echo: false
 learnr2::question(
-  "Build the 0/1 indicator dataset for all 10 predictors in Table 6.8 (to_multiple, winner, format, re_subj, exclaim_subj, plus > 0 indicators for cc, attach, dollar, inherit, and password), fit the full 10-predictor logistic regression for spam, and display its tidy summary to reproduce Table 6.9 of the chapter. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it fits a logistic regression of spam on the chapter's 10 predictors: to_multiple, winner, format, re_subj, exclaim_subj, cc, attach, dollar, inherit, and password, with each of the last five turned into a 0/1 indicator of a count above zero. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -745,11 +770,11 @@ glm(
 
 ###
 
-Converting the five count columns to `0`/`1` indicators reproduces Table 6.9 to the fourth decimal place: `"winner"` (`+1.70`) and attachments (`+0.979`) strongly raise spam log-odds, while `"Re:"` subjects (`-2.91`), multiple recipients (`-2.88`), HTML `format` (`-1.59`), and `"password"` (`-1.49`, mostly legitimate account-reset notices in this inbox) lower spam log-odds, and `dollar`, `exclaim_subj`, `inherit`, and `cc` all have p-values above `0.05`.
+The word "winner" and an attachment both raise the log-odds of spam, while a "Re:" subject, multiple recipients, and HTML format lower them. Four predictors have p-values above 0.05.
 
 ### Exercise 6
 
-Drop the four non-significant predictors (`dollar`, `exclaim_subj`, `inherit`, and `cc`) via backward elimination at $\alpha = 0.05$, fit the 6-predictor reduced logistic model (`to_multiple + winner + format + re_subj + attach + password`), and tidy its summary to reproduce Table 6.10. Render.
+Replace the code in that chunk so that it drops the four predictors with p-values above 0.05, `dollar`, `exclaim_subj`, `inherit`, and `cc`, and refits with the other six. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -757,7 +782,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: logistic-regression-and-building-an-email-spam-filter-6
 #| echo: false
 learnr2::question(
-  "Drop the four non-significant predictors (dollar, exclaim_subj, inherit, and cc) via backward elimination at alpha = 0.05, fit the 6-predictor reduced logistic model (to_multiple + winner + format + re_subj + attach + password), and tidy its summary to reproduce Table 6.10. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it drops the four predictors with p-values above 0.05, dollar, exclaim_subj, inherit, and cc, and refits with the other six. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -789,11 +814,11 @@ glm(
 
 ###
 
-Notice that `to_multiple`'s coefficient shifted from `-1.81` in the single-predictor model to `-2.84` in the 6-predictor model because of collinearity among email features, and every remaining predictor has $p < 0.005$.
+The coefficient on `to_multiple` moved from -1.81 alone to -2.84 in this model, because the email features are collinear. Every remaining predictor has a p-value below 0.005.
 
 ### Exercise 7
 
-Use that 6-predictor logistic model to predict spam probabilities (`type = "response"`) for four concrete message profiles illustrating Examples 6.15 and 6.16: `"Plain-text winner + attachment"` (`winner = 1, attach = 1`, others `0`), `"Plain-text winner"` (`winner = 1`, others `0`), `"HTML winner"` (`winner = 1, format = 1`, others `0`), and `"HTML Re: to multiple"` (`to_multiple = 1, format = 1, re_subj = 1`, others `0`). Render.
+Replace the code in that chunk so that it uses the 6-predictor model to predict spam probabilities for four emails: plain text with winner and an attachment, plain text with winner, HTML with winner, and an HTML Re: reply to multiple recipients. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -801,7 +826,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: logistic-regression-and-building-an-email-spam-filter-7
 #| echo: false
 learnr2::question(
-  "Use that 6-predictor logistic model to predict spam probabilities (type = \"response\") for four concrete message profiles illustrating Examples 6.15 and 6.16: \"Plain-text winner + attachment\" (winner = 1, attach = 1, others 0), \"Plain-text winner\" (winner = 1, others 0), \"HTML winner\" (winner = 1, format = 1, others 0), and \"HTML Re: to multiple\" (to_multiple = 1, format = 1, re_subj = 1, others 0). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it uses the 6-predictor model to predict spam probabilities for four emails: plain text with winner and an attachment, plain text with winner, HTML with winner, and an HTML Re: reply to multiple recipients. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -847,11 +872,11 @@ tibble(
 
 ###
 
-Competing features pull log-odds in opposite directions: switching a `"winner"` email from plain text (`70.6%` spam) to HTML (`33.6%` spam) cuts its predicted risk more than in half, while an HTML `"Re:"` reply to multiple recipients drops to `0.025%` (`0.000248`).
+Switching a winner email from plain text to HTML cuts its predicted chance of spam from 70.6% to 33.6%. An HTML reply to several recipients has almost no chance, 0.025%.
 
 ### Exercise 8
 
-Evaluate Section 6.4.3's practical spambox threshold dilemma on the 6-predictor model's predicted probabilities across all 3,921 actual emails. Replace the code in that chunk so that for candidate probability cutoffs `0.25`, `0.50`, `0.75`, and `0.95`, it reports the maximum predicted probability `max_pred`, `flagged_as_spam`, `true_spam_caught`, `good_mail_blocked` (false positives!), and `missed_spam` (false negatives). Render.
+Replace the code in that chunk so that it shows, for cutoffs of 0.25, 0.50, 0.75, and 0.95, how many emails the 6-predictor model flags as spam, how many of those are spam, how much good mail it blocks, and how much spam it misses. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -859,7 +884,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: logistic-regression-and-building-an-email-spam-filter-8
 #| echo: false
 learnr2::question(
-  "Evaluate Section 6.4.3's practical spambox threshold dilemma on the 6-predictor model's predicted probabilities across all 3,921 actual emails. Replace the code in that chunk so that for candidate probability cutoffs 0.25, 0.50, 0.75, and 0.95, it reports the maximum predicted probability max_pred, flagged_as_spam, true_spam_caught, good_mail_blocked (false positives!), and missed_spam (false negatives). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it shows, for cutoffs of 0.25, 0.50, 0.75, and 0.95, how many emails the 6-predictor model flags as spam, how many of those are spam, how much good mail it blocks, and how much spam it misses. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -899,19 +924,44 @@ tibble(cutoff = c(0.25, 0.50, 0.75, 0.95)) |>
 
 ###
 
-Because no actual message in `email` combined plain-text `"winner"` with an attachment, `max_pred` tops out at `0.706` (`0.73` in the 10-variable model), so a conservative `0.95` or `0.75` spambox cutoff catches **zero** spam, while lowering the cutoff to `0.25` catches `189` spam emails at the unacceptable cost of blocking `324` legitimate emails!
+A cutoff of 0.25 catches 189 spam emails but blocks 324 good ones. No email scores above 0.75, so the higher cutoffs catch no spam at all.
 
 ### Exercise 9
 
-Test Section 6.4.5's feature-engineering breakthrough by checking `sent_email`—whether the user had sent an email to that sender in the preceding 30 days (Table 6.11). Replace the code in that chunk so that it summarizes total `messages`, `spam_count`, and `spam_prop` for each `sent_email` level in `email`. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+In your own words, what is the trade-off in choosing a cutoff for a spam filter?
 
 ```{r}
 #| label: logistic-regression-and-building-an-email-spam-filter-9
 #| echo: false
 learnr2::question(
-  "Test Section 6.4.5's feature-engineering breakthrough by checking sent_email—whether the user had sent an email to that sender in the preceding 30 days (Table 6.11). Replace the code in that chunk so that it summarizes total messages, spam_count, and spam_prop for each sent_email level in email. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In your own words, what is the trade-off in choosing a cutoff for a spam filter?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+A lower cutoff catches more spam but also blocks more good email. A higher cutoff protects good email but lets more spam through.
+
+###
+
+Blocking a good email usually costs more than letting one spam through, so spam filters lean toward high cutoffs.
+
+### Exercise 10
+
+The `sent_email` variable records whether the user had emailed that sender in the last 30 days. Replace the code in that chunk so that it shows the number of messages, the number of spam, and the spam proportion for each value of `sent_email`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: logistic-regression-and-building-an-email-spam-filter-10
+#| echo: false
+learnr2::question(
+  "The sent_email variable records whether the user had emailed that sender in the last 30 days. Replace the code in that chunk so that it shows the number of messages, the number of spam, and the spam proportion for each value of sent_email. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -920,7 +970,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: logistic-regression-and-building-an-email-spam-filter-9-answer
+#| label: logistic-regression-and-building-an-email-spam-filter-10-answer
 #| echo: true
 email |>
   summarize(
@@ -933,19 +983,19 @@ email |>
 
 ###
 
-Out of `1,090` incoming emails from senders with prior two-way correspondence (`sent_email == "1"`), **not a single one (`0`) was spam**! Better domain features beat fancier math: that one indicator safely whitelists 27.8% of the entire inbox with zero spam leakage.
+Not one of the 1,090 emails from senders the user had written to was spam. A better variable can beat a fancier model.
 
-### Exercise 10
+### Exercise 11
 
-Plot the diagnostic calibration graph from Section 6.4.4 (Figures 6.6 and 6.7): vertically jittered binary outcomes `spam_y` (with random seed `1`) on the y-axis against the 6-predictor model's predicted probabilities `pred_prob` on the x-axis, overlaid with the ideal `y = x` dashed diagonal line and a 6-degree-of-freedom natural-spline calibration curve. Render.
+Replace the code in that chunk with a calibration plot for the 6-predictor model: each email's actual outcome, jittered vertically with seed 1, against its predicted probability, with a dashed y = x line and a natural-spline curve with 6 degrees of freedom. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: logistic-regression-and-building-an-email-spam-filter-10
+#| label: logistic-regression-and-building-an-email-spam-filter-11
 #| echo: false
 learnr2::question(
-  "Plot the diagnostic calibration graph from Section 6.4.4 (Figures 6.6 and 6.7): vertically jittered binary outcomes spam_y (with random seed 1) on the y-axis against the 6-predictor model's predicted probabilities pred_prob on the x-axis, overlaid with the ideal y = x dashed diagonal line and a 6-degree-of-freedom natural-spline calibration curve. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a calibration plot for the 6-predictor model: each email's actual outcome, jittered vertically with seed 1, against its predicted probability, with a dashed y = x line and a natural-spline curve with 6 degrees of freedom. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -956,7 +1006,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: logistic-regression-and-building-an-email-spam-filter-10-answer
+#| label: logistic-regression-and-building-an-email-spam-filter-11-answer
 #| echo: true
 #| fig-alt: "Calibration plot of jittered observed spam outcomes (0 or 1) against predicted spam probabilities from 0 to 0.71 across 3,921 emails, with a dashed y = x reference line and a natural-spline calibration curve with ribbon. Most emails cluster below 0.30 predicted probability, while the spline curve dips slightly below y = x near 0.15-0.25 and rises above y = x around 0.40-0.55."
 set.seed(1)
@@ -986,19 +1036,19 @@ email_ind |>
 
 ###
 
-If the additive logit assumption held perfectly everywhere, the smooth empirical probability curve (fit with *natural splines*, just as in Figure 6.7) would lie right along the dashed $y = x$ line, whereas here it dips slightly below $y = x$ around `0.15`–`0.25` and bows above $y = x$ around `0.40`–`0.55`, with wide uncertainty bands above `0.55` where observations are scarce.
+If the model were perfectly calibrated, the smooth curve would follow the dashed line. Here it dips slightly below the line near 20% and rises above it near 45%, with wide bands where data are scarce.
 
-### Exercise 11
+### Exercise 12
 
-Improve the logistic calibration plot. Format both axes as percentages (zooming the x-axis to `0` through `0.75` without clipping data), style the `y = x` ideal calibration line and natural-spline curve clearly, and add a title, human-readable axis labels, a subtitle summarizing both the `70.6%` probability ceiling and the calibration wobble, and a source caption. Use a minimal theme. Render.
+Improve the plot. Show both axes as percentages, zoom the x-axis to 0 through 0.75 without dropping data, and style the two lines clearly. Add a title, a subtitle that states the takeaway, a caption, and clear labels. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: logistic-regression-and-building-an-email-spam-filter-11
+#| label: logistic-regression-and-building-an-email-spam-filter-12
 #| echo: false
 learnr2::question(
-  "Improve the logistic calibration plot. Format both axes as percentages (zooming the x-axis to 0 through 0.75 without clipping data), style the y = x ideal calibration line and natural-spline curve clearly, and add a title, human-readable axis labels, a subtitle summarizing both the 70.6% probability ceiling and the calibration wobble, and a source caption. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Show both axes as percentages, zoom the x-axis to 0 through 0.75 without dropping data, and style the two lines clearly. Add a title, a subtitle that states the takeaway, a caption, and clear labels. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -1009,7 +1059,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: logistic-regression-and-building-an-email-spam-filter-11-answer
+#| label: logistic-regression-and-building-an-email-spam-filter-12-answer
 #| echo: true
 #| fig-alt: "Calibration plot of observed spam rate against 6-predictor logistic predicted spam probability (0% to 75%) across 3,921 emails, showing jittered binary outcomes, a dashed y = x perfect-calibration line, and a natural-spline curve with 95% band. Predicted probabilities top out at 70.6%, and the spline curve bows slightly below y = x near 20% and above y = x near 45%."
 set.seed(1)
@@ -1056,13 +1106,38 @@ email_ind |>
 
 ###
 
-Combining diagnostic honesty with domain thinking closes the book's arc: statistical models turn messy observational features into calibrated probabilities, while real-world deployment depends just as heavily on asymmetric error costs (never hiding good mail!) and richer features like `sent_email`.
+A good spam filter needs calibrated probabilities, a cutoff that respects the high cost of hiding good mail, and strong variables like `sent_email`.
+
+### Exercise 13
+
+Describe what this graphic shows.
+
+```{r}
+#| label: logistic-regression-and-building-an-email-spam-filter-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic plots each email's actual outcome, spam or not, against its predicted spam probability, with a dashed line for perfect calibration and a smooth curve for the observed spam rate. Predictions top out at 70.6%, and the curve stays close to the dashed line, bowing slightly around it.
+
+###
+
+A model is *calibrated* when events it predicts at 30% happen about 30% of the time.
 
 ## Summary
 
-This tutorial covered Chapter 6: Multiple and Logistic Regression from [*Introductory Statistics with Randomization and Simulation*](https://www.openintro.org/book/isrs/) (1st edition) by David M Diez, Christopher D Barr, and Mine Çetinkaya-Rundel. You have learned how multiple regression controls for collinear predictors, how adjusted $R^2$ and backward elimination prune unhelpful variables, how residual plots check model assumptions, and how logistic regression models binary spam probabilities and classification cutoffs.
+This tutorial covered Chapter 6: Multiple and Logistic Regression from [*Introductory Statistics with Randomization and Simulation*](https://www.openintro.org/book/isrs/) (1st edition) by David M Diez, Christopher D Barr, and Mine Çetinkaya-Rundel. You have learned to fit and prune a multiple regression, check its residuals, and build a logistic regression spam filter.
 
-For deeper coverage of generalized linear models, logistic calibration, and classification metrics in R, read [*An Introduction to Statistical Learning, with Applications in R*](https://www.statlearning.com/) by Gareth James, Daniela Witten, Trevor Hastie, and Robert Tibshirani (Chapter 4, *Classification*). For tidy modeling pipelines with logistic regression, visit [*Tidy Modeling with R*](https://www.tmwr.org/).
+For more on logistic regression and classification, read Chapter 4 of [*An Introduction to Statistical Learning*](https://www.statlearning.com/) by Gareth James, Daniela Witten, Trevor Hastie, and Robert Tibshirani. For modeling pipelines in R, see [*Tidy Modeling with R*](https://www.tmwr.org/).
 
 Many sentences in this tutorial come from the chapter, used under the book's [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
 
@@ -1088,7 +1163,7 @@ Your answer should look like `https://github.com/your-github-username/multiple-l
 
 ###
 
-Your document pairs a collinearity-adjusted multiple regression of Mario Kart auctions with a calibrated 6-indicator logistic spam classifier.
+Multiple regression estimates each predictor's effect while holding the others constant.
 
 ### Exercise 2
 

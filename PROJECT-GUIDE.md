@@ -75,6 +75,10 @@ are not included.
 4. `inference-numerical` — Chapter 4: Inference for Numerical Data (`run12` / `textbooks` paired *t* & bootstrap SD, `stem_cell` / `ncbirths` / `mlbbat10` / `classdata`)
 5. `linear-regression` — Chapter 5: Introduction to Linear Regression (`possum` / `elmhurst`, `mariokart` / `midterms_house`)
 6. `multiple-logistic-regression` — Chapter 6: Multiple and Logistic Regression (`mariokart`, `email`)
+- **Voice questions:** every tutorial has three (`allow_audio = TRUE, allow_text =
+  FALSE, max_seconds = 45`), usually one after each topic's finished plot and one on a
+  recent knowledge drop. The Introduction tells students to open the tutorial in
+  Chrome or Edge.
 
 ## Departures from the guide
 

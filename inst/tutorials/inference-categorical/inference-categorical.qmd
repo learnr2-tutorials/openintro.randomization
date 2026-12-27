@@ -29,7 +29,7 @@ learnr2::student_info()
 
 ## Introduction
 
-This tutorial covers Chapter 3: Inference for Categorical Data from [*Introductory Statistics with Randomization and Simulation*](https://www.openintro.org/book/isrs/) (1st edition) by David M Diez, Christopher D Barr, and Mine Çetinkaya-Rundel. You will learn how to check the success-failure condition, construct confidence intervals and Z-tests for one and two proportions, plan study sample sizes for a target margin of error, and evaluate one-way and two-way frequency tables with chi-square tests.
+This tutorial covers Chapter 3: Inference for Categorical Data from [*Introductory Statistics with Randomization and Simulation*](https://www.openintro.org/book/isrs/) (1st edition) by David M Diez, Christopher D Barr, and Mine Çetinkaya-Rundel. You will learn to build confidence intervals and tests for one and two proportions, and to use chi-square tests on tables of counts. Open this tutorial in Chrome or Edge, so that its voice questions work.
 
 ### Exercise 1
 
@@ -99,11 +99,11 @@ library(openintro)
 
 ## Inference for one and two proportions
 
-The sampling distribution of $\hat{p}$ is nearly normal with $SE_{\hat{p}} = \sqrt{p(1-p)/n}$ when observations are independent and the *success-failure condition* ($np \ge 10$ and $n(1-p) \ge 10$) holds. This section applies normal intervals, Z-tests, and sample-size planning to `supreme_court`, `healthcare_law_survey`, and `cancer_in_dogs`.
+When observations are independent and the *success-failure condition* holds, with at least 10 expected successes and 10 expected failures, the sample proportion is nearly normal. This section applies that result to a poll, a survey experiment, and a study of dogs.
 
 ### Exercise 1
 
-Add a chunk to `analysis.qmd` that counts `answer` in `supreme_court` (the June 2012 New York Times / CBS News poll of 976 randomly sampled US adults on Supreme Court job approval) and computes the sample size `n`, approval count, failure count, sample proportion `phat`, standard error $\sqrt{\hat{p}(1 - \hat{p}) / n}$, and 95% confidence interval (`lower` and `upper`). Render.
+Add a chunk to `analysis.qmd` that uses `supreme_court`, a 2012 poll of 976 US adults, to compute the sample size, the number who approve of the Supreme Court, the sample proportion, its standard error, and a 95% confidence interval. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -111,7 +111,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: inference-for-one-and-two-proportions-1
 #| echo: false
 learnr2::question(
-  "Add a chunk to analysis.qmd that counts answer in supreme_court (the June 2012 New York Times / CBS News poll of 976 randomly sampled US adults on Supreme Court job approval) and computes the sample size n, approval count, failure count, sample proportion phat, standard error, and 95% confidence interval (lower and upper). Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Add a chunk to analysis.qmd that uses supreme_court, a 2012 poll of 976 US adults, to compute the sample size, the number who approve of the Supreme Court, the sample proportion, its standard error, and a 95% confidence interval. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -136,11 +136,11 @@ supreme_court |>
 
 ###
 
-With 429 approvals and 547 non-approvals (both well above 10) from a simple random sample under 10% of the US adult population, $\hat{p} = 0.440$ has $SE = 0.0159$ and a 95% confidence interval of `(0.408, 0.471)`. In June 2012, US public approval of the Supreme Court sat convincingly below 50%.
+With 429 approvals and 547 non-approvals, both well above 10, the normal model applies. The whole 95% confidence interval for approval sits below 50%.
 
 ### Exercise 2
 
-Notice how the medical consultant study from Chapter 2 (`3` complications in `62` surgeries against $H_0: p = 0.10$) behaves under the success-failure check, and compare it with Deborah Toohey's congressional poll from Example 3.2 (`260` supporters in `500` likely voters against $H_0: p = 0.50$). Replace the code in that chunk so that it creates a two-row summary for `"Medical consultant"` (`n = 62`, `x = 3`, `p0 = 0.10`) and `"Toohey campaign"` (`n = 500`, `x = 260`, `p0 = 0.50`), computing `expected_successes = n * p0`, `expected_failures = n * (1 - p0)`, `passes_sf`, null standard error `se_null`, `z`, and the two-sided normal `p_value`. Render.
+Replace the code in that chunk so that it checks the success-failure condition and finds the Z score and two-sided p-value for two studies: 3 complications in 62 surgeries against a null of 0.10, and 260 supporters among 500 voters against a null of 0.50. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -148,7 +148,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: inference-for-one-and-two-proportions-2
 #| echo: false
 learnr2::question(
-  "Notice how the medical consultant study from Chapter 2 (3 complications in 62 surgeries against H_0: p = 0.10) behaves under the success-failure check, and compare it with Deborah Toohey's congressional poll from Example 3.2 (260 supporters in 500 likely voters against H_0: p = 0.50). Replace the code in that chunk so that it creates a two-row summary for \"Medical consultant\" (n = 62, x = 3, p0 = 0.10) and \"Toohey campaign\" (n = 500, x = 260, p0 = 0.50), computing expected_successes = n * p0, expected_failures = n * (1 - p0), passes_sf, null standard error se_null, z, and the two-sided normal p_value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it checks the success-failure condition and finds the Z score and two-sided p-value for two studies: 3 complications in 62 surgeries against a null of 0.10, and 260 supporters among 500 voters against a null of 0.50. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -178,19 +178,44 @@ tibble(
 
 ###
 
-In a one-proportion hypothesis test, both the success-failure condition and $SE$ use the null value $p_0$: the consultant study fails because $np_0 = 6.2 < 10$ (explaining Chapter 2's skewed null), whereas Toohey's poll easily passes ($np_0 = 250$) and yields $Z = 0.894$ ($p = 0.371$), showing 52% support in 500 voters is indistinguishable from a 50-50 race.
+In a one-proportion test, the success-failure check uses the null value. The consultant study fails, with only 6.2 expected complications, while Toohey's poll passes easily and gives a p-value of 0.371.
 
 ### Exercise 3
 
-Plan study sample sizes so the margin of error $z^\star \sqrt{p(1-p)/n}$ stays at or below a target `me`, reproducing Section 3.1.4's stadium survey (`p = 0.50`, 95% confidence, `me = 0.04`), Congress approval poll (`p = 0.17`, 95%, `me = 0.04`), and three factory tire models (`p = 0.017, 0.062, 0.013`, 90%, `me = 0.02`). Replace the code in that chunk so that it computes the exact `n_raw = (z_star / me)^2 * p * (1 - p)` and the rounded-up integer `n_required` for all five scenarios. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+In your own words, what is the success-failure condition?
 
 ```{r}
 #| label: inference-for-one-and-two-proportions-3
 #| echo: false
 learnr2::question(
-  "Plan study sample sizes so the margin of error stays at or below a target me, reproducing Section 3.1.4's stadium survey (p = 0.50, 95% confidence, me = 0.04), Congress approval poll (p = 0.17, 95%, me = 0.04), and three factory tire models (p = 0.017, 0.062, 0.013, 90%, me = 0.02). Replace the code in that chunk so that it computes the exact n_raw = (z_star / me)^2 * p * (1 - p) and the rounded-up integer n_required for all five scenarios. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "In your own words, what is the success-failure condition?",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The success-failure condition says we need at least 10 expected successes and 10 expected failures. When it holds, and the observations are independent, the sample proportion is nearly normal.
+
+###
+
+Independence matters too. A simple random sample from less than 10% of the population gives independent observations.
+
+### Exercise 4
+
+Replace the code in that chunk so that it finds the smallest sample size that keeps the margin of error within a target, for five cases: p of 0.50 and 0.17 at 95% confidence with a margin of 0.04, and p of 0.017, 0.062, and 0.013 at 90% confidence with a margin of 0.02. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: inference-for-one-and-two-proportions-4
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it finds the smallest sample size that keeps the margin of error within a target, for five cases: p of 0.50 and 0.17 at 95% confidence with a margin of 0.04, and p of 0.017, 0.062, and 0.013 at 90% confidence with a margin of 0.02. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -199,7 +224,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: inference-for-one-and-two-proportions-3-answer
+#| label: inference-for-one-and-two-proportions-4-answer
 #| echo: true
 tibble(
   scenario = c("Stadium fee (worst case)", "Congress approval", "Tire model 1", "Tire model 2", "Tire model 3"),
@@ -216,42 +241,11 @@ tibble(
 
 ###
 
-Because $p(1-p)$ peaks at $p = 0.50$, the worst-case assumption requires `601` respondents (always rounding up so the margin of error never exceeds 0.04), whereas a prior estimate near `0.17` cuts the needed sample to `339` and tire failure rates between 1.3% and 6.2% span `87` to `395` tires.
-
-### Exercise 4
-
-Turn to two-proportion confidence intervals using `healthcare_law_survey`, Pew Research Center's randomized experiment testing how reversing two clauses in a question about the 2010 health insurance mandate changed approval. Replace the code in that chunk so that it counts `order` and `response` in `healthcare_law_survey` and reshapes `response` across columns alongside each group's row total. Render.
-
-In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
-
-```{r}
-#| label: inference-for-one-and-two-proportions-4
-#| echo: false
-learnr2::question(
-  "Turn to two-proportion confidence intervals using healthcare_law_survey, Pew Research Center's randomized experiment testing how reversing two clauses in a question about the 2010 health insurance mandate changed approval. Replace the code in that chunk so that it counts order and response in healthcare_law_survey and reshapes response across columns alongside each group's row total. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
-  type = "reflection",
-  show_text = FALSE
-)
-```
-
-###
-
-```{r}
-#| label: inference-for-one-and-two-proportions-4-answer
-#| echo: true
-healthcare_law_survey |>
-  count(order, response) |>
-  mutate(total = sum(n), .by = order) |>
-  pivot_wider(names_from = response, values_from = n)
-```
-
-###
-
-Among 771 respondents who heard the government financial-help clause second (`cannot_afford_second`), 365 approved, whereas among 732 respondents who heard the penalty clause second (`penalty_second`), only 249 approved. Every cell far exceeds 10, satisfying the success-failure condition in both independent groups.
+Because p(1 - p) is largest at p = 0.50, that worst case needs 601 respondents. A prior estimate of 0.17 cuts the sample needed to 339.
 
 ### Exercise 5
 
-Compute the unpooled 90% confidence interval for the difference in approval proportions (`cannot_afford_second` minus `penalty_second`) in `healthcare_law_survey`, matching Example 3.5. Replace the code in that chunk so that it computes `p1`, `p2`, `diff = p1 - p2`, the unpooled standard error `se`, `lower_90`, and `upper_90`. Render.
+Turn to `healthcare_law_survey`, a Pew experiment that reversed the order of two clauses in a question about the 2010 health insurance mandate. Replace the code in that chunk so that it shows a table of `response` by `order`, with each group's total. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -259,7 +253,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: inference-for-one-and-two-proportions-5
 #| echo: false
 learnr2::question(
-  "Compute the unpooled 90% confidence interval for the difference in approval proportions (cannot_afford_second minus penalty_second) in healthcare_law_survey, matching Example 3.5. Replace the code in that chunk so that it computes p1, p2, diff = p1 - p2, the unpooled standard error se, lower_90, and upper_90. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Turn to healthcare_law_survey, a Pew experiment that reversed the order of two clauses in a question about the 2010 health insurance mandate. Replace the code in that chunk so that it shows a table of response by order, with each group's total. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -269,6 +263,37 @@ learnr2::question(
 
 ```{r}
 #| label: inference-for-one-and-two-proportions-5-answer
+#| echo: true
+healthcare_law_survey |>
+  count(order, response) |>
+  mutate(total = sum(n), .by = order) |>
+  pivot_wider(names_from = response, values_from = n)
+```
+
+###
+
+Of the 771 people who heard the clause about financial help second, 365 approved. Of the 732 who heard the penalty clause second, only 249 did.
+
+### Exercise 6
+
+Replace the code in that chunk so that it computes a 90% confidence interval for the difference in approval proportions, `cannot_afford_second` minus `penalty_second`. Render.
+
+In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
+
+```{r}
+#| label: inference-for-one-and-two-proportions-6
+#| echo: false
+learnr2::question(
+  "Replace the code in that chunk so that it computes a 90% confidence interval for the difference in approval proportions, cannot_afford_second minus penalty_second. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  type = "reflection",
+  show_text = FALSE
+)
+```
+
+###
+
+```{r}
+#| label: inference-for-one-and-two-proportions-6-answer
 #| echo: true
 healthcare_law_survey |>
   summarize(n = n(), phat = mean(response == "approve"), .by = order) |>
@@ -284,19 +309,19 @@ healthcare_law_survey |>
 
 ###
 
-Merely swapping the order of two clauses shifted approval by 13.3 percentage points (47.3% versus 34.0%), with a 90% confidence interval of `(0.0920, 0.175)`. Question wording is a major source of measurement sensitivity whenever public opinion on a policy is still fluid.
+Swapping the order of two clauses shifted approval by 13.3 percentage points, with a 90% interval of 0.0920 to 0.175. Question wording matters whenever public opinion on a policy is still forming.
 
-### Exercise 6
+### Exercise 7
 
-When a two-proportion hypothesis test specifies a *non-zero* null difference—such as Example 3.7's quality-control test $H_0: p_{\text{new}} - p_{\text{curr}} = 0.03$ (`958/1000` passing vs `899/1000` passing)—we still use the unpooled standard error because $p_1 \neq p_2$ under $H_0$. Replace the code in that chunk so that it computes `diff`, the unpooled `se`, `z = (diff - 0.03) / se`, and the one-sided upper-tail `p_value` for those two 1,000-gear samples. Render.
+A new gear supplier passed 958 of 1,000 gears and the current one 899 of 1,000. Replace the code in that chunk so that it tests whether the new supplier's pass rate is more than 0.03 higher, finding the Z score and one-sided p-value. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: inference-for-one-and-two-proportions-6
+#| label: inference-for-one-and-two-proportions-7
 #| echo: false
 learnr2::question(
-  "When a two-proportion hypothesis test specifies a non-zero null difference—such as Example 3.7's quality-control test H_0: p_new - p_curr = 0.03 (958/1000 passing vs 899/1000 passing)—we still use the unpooled standard error because p_1 != p_2 under H_0. Replace the code in that chunk so that it computes diff, the unpooled se, z = (diff - 0.03) / se, and the one-sided upper-tail p_value for those two 1,000-gear samples. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "A new gear supplier passed 958 of 1,000 gears and the current one 899 of 1,000. Replace the code in that chunk so that it tests whether the new supplier's pass rate is more than 0.03 higher, finding the Z score and one-sided p-value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -305,7 +330,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: inference-for-one-and-two-proportions-6-answer
+#| label: inference-for-one-and-two-proportions-7-answer
 #| echo: true
 p_new <- 958 / 1000
 p_curr <- 899 / 1000
@@ -321,19 +346,19 @@ tibble(
 
 ###
 
-The prospective gear supplier beats the current supplier by 5.9 percentage points (`0.958 - 0.899`), which sits $Z = 2.54$ standard errors above the required 3-point threshold ($p = 0.0055$), justifying the supplier switch.
+When the null difference is not zero, we use the unpooled standard error. The new supplier sits 2.54 standard errors above the 0.03 threshold, with a p-value of 0.0055, which justifies the switch.
 
-### Exercise 7
+### Exercise 8
 
-Now test $H_0: p_1 = p_2$ using the *pooled estimate* $\hat{p}$ on `cancer_in_dogs`, the 1991 case-control study of 491 dogs with malignant lymphoma and 945 clinic control dogs examining yard exposure to 2,4-D herbicide (Section 3.2.3). Replace the code in that chunk so that for each `response` group (`"cancer"` and `"no cancer"`) in `cancer_in_dogs`, it computes `n`, `exposed` (`order == "2,4-D"`), and `prop_exposed`. Render.
+Turn to `cancer_in_dogs`, a 1991 study of 491 dogs with lymphoma and 945 control dogs. Replace the code in that chunk so that it shows, for each `response` group, the number of dogs, the number exposed to the herbicide 2,4-D, and that proportion. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: inference-for-one-and-two-proportions-7
+#| label: inference-for-one-and-two-proportions-8
 #| echo: false
 learnr2::question(
-  "Now test H_0: p_1 = p_2 using the pooled estimate phat on cancer_in_dogs, the 1991 case-control study of 491 dogs with malignant lymphoma and 945 clinic control dogs examining yard exposure to 2,4-D herbicide (Section 3.2.3). Replace the code in that chunk so that for each response group (\"cancer\" and \"no cancer\") in cancer_in_dogs, it computes n, exposed (order == \"2,4-D\"), and prop_exposed. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Turn to cancer_in_dogs, a 1991 study of 491 dogs with lymphoma and 945 control dogs. Replace the code in that chunk so that it shows, for each response group, the number of dogs, the number exposed to the herbicide 2,4-D, and that proportion. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -342,7 +367,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: inference-for-one-and-two-proportions-7-answer
+#| label: inference-for-one-and-two-proportions-8-answer
 #| echo: true
 cancer_in_dogs |>
   summarize(
@@ -355,19 +380,19 @@ cancer_in_dogs |>
 
 ###
 
-Because researchers sampled fixed numbers of `cancer` (`491`) and `no cancer` (`945`) dogs retrospectively rather than sampling all pet dogs at random, we compare 2,4-D exposure rates within each health group (38.9% versus 32.2%) rather than computing misleadingly high cancer rates within herbicide groups.
+Researchers chose fixed numbers of dogs with and without cancer, so we compare exposure rates within each group, 38.9% versus 32.2%. Cancer rates within exposure groups would be misleading.
 
-### Exercise 8
+### Exercise 9
 
-Compute the pooled proportion $\hat{p} = (191 + 304) / (491 + 945)$, the pooled standard error $\sqrt{\hat{p}(1-\hat{p})(1/n_1 + 1/n_2)}$, the Z statistic, and both one-sided and two-sided p-values for `cancer_in_dogs`. Render.
+Replace the code in that chunk so that it tests whether the two exposure rates are equal, using the pooled proportion, and finds the Z score and the one-sided and two-sided p-values. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
 ```{r}
-#| label: inference-for-one-and-two-proportions-8
+#| label: inference-for-one-and-two-proportions-9
 #| echo: false
 learnr2::question(
-  "Compute the pooled proportion phat = (191 + 304) / (491 + 945), the pooled standard error sqrt(phat(1-phat)(1/n1 + 1/n2)), the Z statistic, and both one-sided and two-sided p-values for cancer_in_dogs. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it tests whether the two exposure rates are equal, using the pooled proportion, and finds the Z score and the one-sided and two-sided p-values. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -376,7 +401,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: inference-for-one-and-two-proportions-8-answer
+#| label: inference-for-one-and-two-proportions-9-answer
 #| echo: true
 cancer_in_dogs |>
   summarize(n = n(), exposed = sum(order == "2,4-D"), phat = mean(order == "2,4-D"), .by = response) |>
@@ -392,19 +417,19 @@ cancer_in_dogs |>
 
 ###
 
-Under $H_0: p_c = p_n$, pooling both groups estimates the shared exposure rate at $\hat{p} = 0.345$ (`SE = 0.0264`), giving $Z = 2.55$ ($p = 0.0055$ one-sided, $0.0109$ two-sided). Dogs with lymphoma had significantly higher rates of yard 2,4-D exposure, though observational case-control data still cannot rule out confounders completely.
+Under $H_0$ the two groups share one exposure rate, so we pool them to estimate it, 0.345. The Z score of 2.55 is significant, though an observational study like this cannot rule out confounders.
 
-### Exercise 9
+### Exercise 10
 
-Build a grid of rounded-up required sample sizes `n_required` for a 4-percentage-point margin of error across `p` from `0.02` to `0.98` (by `0.02`) and confidence levels `0.90`, `0.95`, and `0.99`, and plot `n_required` against `p` with one line per confidence level. Render.
+Replace the code in that chunk with a plot of the sample size needed for a margin of error of 0.04, against p from 0.02 to 0.98, with one line each for 90%, 95%, and 99% confidence. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: inference-for-one-and-two-proportions-9
+#| label: inference-for-one-and-two-proportions-10
 #| echo: false
 learnr2::question(
-  "Build a grid of rounded-up required sample sizes n_required for a 4-percentage-point margin of error across p from 0.02 to 0.98 (by 0.02) and confidence levels 0.90, 0.95, and 0.99, and plot n_required against p with one line per confidence level. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Replace the code in that chunk with a plot of the sample size needed for a margin of error of 0.04, against p from 0.02 to 0.98, with one line each for 90%, 95%, and 99% confidence. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -415,7 +440,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: inference-for-one-and-two-proportions-9-answer
+#| label: inference-for-one-and-two-proportions-10-answer
 #| echo: true
 #| fig-alt: "Line chart of required sample size against candidate population proportion p from 0.02 to 0.98 for 0.90, 0.95, and 0.99 confidence levels at a 0.04 margin of error. All three curves form symmetric inverted parabolas peaking at p = 0.50 near 423, 601, and 1,037 respondents."
 expand_grid(
@@ -433,19 +458,19 @@ expand_grid(
 
 ###
 
-Every curve peaks symmetrically at $p = 0.50$, and raising confidence from 95% (`601` at peak) to 99% (`1,037` at peak) demands 73% more respondents for the exact same $\pm 4\%$ margin of error.
+Every curve peaks at p = 0.50. Raising confidence from 95% to 99% raises the peak from 601 to 1,037 respondents.
 
-### Exercise 10
+### Exercise 11
 
-Improve the sample-size planning curve. Format `conf_level` as `"90%"`, `"95%"`, and `"99%"`, add a vertical dashed line at the `p = 0.50` worst-case benchmark, format the x-axis as percentages and the y-axis with commas, and add a title, human-readable axis and legend labels, a subtitle stating the takeaway, and a caption stating the formula and target margin of error. Use a minimal theme. Render.
+Improve the plot. Label the confidence levels as percentages, add a dashed line at p = 0.50, show the x-axis as percentages, and add commas to the y-axis. Add a title, a subtitle that states the takeaway, a caption, and clear labels. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
 ```{r}
-#| label: inference-for-one-and-two-proportions-10
+#| label: inference-for-one-and-two-proportions-11
 #| echo: false
 learnr2::question(
-  "Improve the sample-size planning curve. Format conf_level as \"90%\", \"95%\", and \"99%\", add a vertical dashed line at the p = 0.50 worst-case benchmark, format the x-axis as percentages and the y-axis with commas, and add a title, human-readable axis and legend labels, a subtitle stating the takeaway, and a caption stating the formula and target margin of error. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Label the confidence levels as percentages, add a dashed line at p = 0.50, show the x-axis as percentages, and add commas to the y-axis. Add a title, a subtitle that states the takeaway, a caption, and clear labels. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -456,7 +481,7 @@ learnr2::question(
 ###
 
 ```{r}
-#| label: inference-for-one-and-two-proportions-10-answer
+#| label: inference-for-one-and-two-proportions-11-answer
 #| echo: true
 #| fig-alt: "Line chart of required sample size (with comma labels) against true proportion p (in percent) for 90%, 95%, and 99% confidence levels at a 4-percentage-point margin of error, with a dashed line at 50%. Required sample sizes peak at p = 50% (423, 601, and 1,037) and drop sharply toward extreme proportions near 0% or 100%."
 expand_grid(
@@ -486,9 +511,34 @@ expand_grid(
 
 ###
 
-Using $p = 0.50$ guarantees your margin-of-error budget holds regardless of where the unknown population proportion lands, while reliable prior information far from 50% saves substantial survey cost.
+Planning with p = 0.50 guarantees the margin of error wherever the true proportion lands. Good prior information far from 50% saves survey cost.
 
-### Exercise 11
+### Exercise 12
+
+Describe what this graphic shows.
+
+```{r}
+#| label: inference-for-one-and-two-proportions-12
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic shows the sample size needed for a 4-point margin of error at 90%, 95%, and 99% confidence. Every curve peaks at p = 50%, where 95% confidence needs 601 respondents and 99% needs 1,037.
+
+###
+
+The margin of error shrinks with the square root of the sample size. Halving it takes four times as many respondents.
+
+### Exercise 13
 
 Commit `analysis.qmd` with the message below, and push.
 
@@ -499,7 +549,7 @@ Analyze one- and two-proportion Z-intervals and tests
 In the bash Terminal, run `git log --oneline -3`. CP/CR.
 
 ```{r}
-#| label: inference-for-one-and-two-proportions-11
+#| label: inference-for-one-and-two-proportions-13
 #| echo: false
 learnr2::question(
   "Commit analysis.qmd with the message below, and push. Analyze one- and two-proportion Z-intervals and tests In the bash Terminal, run git log --oneline -3. CP/CR.",
@@ -517,15 +567,15 @@ learnr2::question(
 
 ###
 
-When a categorical variable has three or more categories—or when we compare an outcome across three or more groups—testing pairs one at a time inflates error rates, so we combine all cell deviations into a single chi-square statistic $X^2$.
+Testing many categories two at a time inflates error rates. A chi-square test combines all the differences into one statistic.
 
 ## Chi-square tests for one-way and two-way tables
 
-For binned counts with expected count $E_i \ge 5$ in every cell, $X^2 = \sum (O_i - E_i)^2 / E_i$ follows a *chi-square distribution*. This section tests county jury representation (`jury`), S&P 500 stock-return independence (`sp500_seq`), and Google search algorithm performance (`gsearch`).
+A *chi-square test* compares observed counts with expected counts, and needs an expected count of at least 5 in every cell. This section tests jury representation, stock-market streaks, and Google search algorithms.
 
 ### Exercise 1
 
-Start a new chunk in `analysis.qmd` that counts `race` in `jury` (275 sampled jurors) alongside each category's observed proportion `obs_prop`. Render.
+Start a new chunk that counts `race` in `jury`, 275 sampled jurors, with the proportion in each category. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -533,7 +583,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: chi-square-tests-for-one-way-and-two-way-tables-1
 #| echo: false
 learnr2::question(
-  "Start a new chunk in analysis.qmd that counts race in jury (275 sampled jurors) alongside each category's observed proportion obs_prop. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Start a new chunk that counts race in jury, 275 sampled jurors, with the proportion in each category. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -551,11 +601,11 @@ jury |>
 
 ###
 
-Among the 275 sampled jurors, 74.5% were white, 9.45% Black, 9.09% Hispanic, and 6.91% other, differing slightly in every category from the county's registered-voter benchmarks (`0.72`, `0.07`, `0.12`, and `0.09`).
+Of the jurors, 74.5% were white, against 72% of the county's registered voters. Every category differs slightly from the voter benchmarks.
 
 ### Exercise 2
 
-Join those registered-voter benchmark proportions (`white = 0.72`, `black = 0.07`, `hispanic = 0.12`, `other = 0.09`) to the `jury` counts and compute the expected count (`275 * pop_prop`), standardized difference $(O - E) / \sqrt{E}$, and squared contribution `z^2` for each category. Render.
+The county's registered voters are 72% white, 7% Black, 12% Hispanic, and 9% other. Replace the code in that chunk so that it adds each category's expected count among 275 jurors, its standardized difference, and that difference squared. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -563,7 +613,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: chi-square-tests-for-one-way-and-two-way-tables-2
 #| echo: false
 learnr2::question(
-  "Join those registered-voter benchmark proportions (white = 0.72, black = 0.07, hispanic = 0.12, other = 0.09) to the jury counts and compute the expected count (275 * pop_prop), standardized difference, and squared contribution z^2 for each category. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "The county's registered voters are 72% white, 7% Black, 12% Hispanic, and 9% other. Replace the code in that chunk so that it adds each category's expected count among 275 jurors, its standardized difference, and that difference squared. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -591,11 +641,11 @@ jury |>
 
 ###
 
-All four expected counts (`19.25` to `198.0`) easily exceed 5. Squaring each standardized difference makes every discrepancy positive and magnifies larger gaps like Black (`26` vs `19.25`, $Z = 1.54$) and Hispanic (`25` vs `33.0`, $Z = -1.39$) representation.
+All four expected counts exceed 5. Squaring each standardized difference makes every gap positive and magnifies the largest ones.
 
 ### Exercise 3
 
-Sum those squared contributions to get $X^2$, compute the upper-tail chi-square p-value on $df = k - 1 = 3$ degrees of freedom, and verify it against 10,000 multinomial simulations of 275 jurors under $H_0$ with random seed `1`. Render.
+Replace the code in that chunk so that it sums the squared differences into the chi-square statistic and finds its p-value with 3 degrees of freedom. Also set the seed to 1 and check that p-value against 10,000 simulated juries of 275. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -603,7 +653,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: chi-square-tests-for-one-way-and-two-way-tables-3
 #| echo: false
 learnr2::question(
-  "Sum those squared contributions to get X^2, compute the upper-tail chi-square p-value on df = k - 1 = 3 degrees of freedom, and verify it against 10,000 multinomial simulations of 275 jurors under H_0 with random seed 1. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it sums the squared differences into the chi-square statistic and finds its p-value with 3 degrees of freedom. Also set the seed to 1 and check that p-value against 10,000 simulated juries of 275. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -633,11 +683,11 @@ tibble(
 
 ###
 
-The test statistic $X^2 = 5.89$ on $df = 3$ gives an exact chi-square upper-tail p-value of `0.117` (and `0.116` by simulation), so these 275 jurors do not provide convincing evidence of racial bias relative to registered voters.
+The chi-square statistic is 5.89 on 3 degrees of freedom, with a p-value of 0.117. These jurors do not give convincing evidence of racial bias relative to registered voters.
 
 ### Exercise 4
 
-Turn to `sp500_seq`, which records 2,948 waiting-time streaks (in trading days: `"1"` through `"7+"`) until an Up day on the S&P 500 from 1990 to 2011. Replace the code in that chunk so that it counts `race` (the streak-length column in `sp500_seq`) and adds each streak length's observed proportion `obs_prop`. Render.
+Turn to `sp500_seq`, 2,948 streaks of trading days until the S&P 500 rose, from 1990 to 2011. Replace the code in that chunk so that it counts each streak length, stored in `race`, with its proportion. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -645,7 +695,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: chi-square-tests-for-one-way-and-two-way-tables-4
 #| echo: false
 learnr2::question(
-  "Turn to sp500_seq, which records 2,948 waiting-time streaks (in trading days: \"1\" through \"7+\") until an Up day on the S&P 500 from 1990 to 2011. Replace the code in that chunk so that it counts race (the streak-length column in sp500_seq) and adds each streak length's observed proportion obs_prop. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Turn to sp500_seq, 2,948 streaks of trading days until the S&P 500 rose, from 1990 to 2011. Replace the code in that chunk so that it counts each streak length, stored in race, with its proportion. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -663,11 +713,11 @@ sp500_seq |>
 
 ###
 
-Over half of all waiting streaks (`1,532` of `2,948`, or 52.0%) ended after 1 trading day because positive returns occurred on 53.2% of trading days overall, while streaks of 7 or more days were binned into `"7+"` (`17` streaks) so expected counts stay above 5.
+Over half the streaks, 52.0%, ended after 1 day, because the market rose on 53.2% of trading days. Streaks of 7 or more days are binned together so that every expected count stays above 5.
 
 ### Exercise 5
 
-Compute the geometric model probabilities (`(1 - 0.532)^(d - 1) * 0.532` for days 1 to 6, and `(1 - 0.532)^6` for `"7+"`), expected counts (`2948 * geom_prob`), and cell chi-square contributions `(observed - expected)^2 / expected` for `sp500_seq`. Render.
+If daily returns were independent, streak lengths would follow a geometric model with an up-day probability of 0.532. Replace the code in that chunk so that it adds each length's geometric probability, expected count, and chi-square contribution. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -675,7 +725,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: chi-square-tests-for-one-way-and-two-way-tables-5
 #| echo: false
 learnr2::question(
-  "Compute the geometric model probabilities ((1 - 0.532)^(d - 1) * 0.532 for days 1 to 6, and (1 - 0.532)^6 for \"7+\"), expected counts (2948 * geom_prob), and cell chi-square contributions (observed - expected)^2 / expected for sp500_seq. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "If daily returns were independent, streak lengths would follow a geometric model with an up-day probability of 0.532. Replace the code in that chunk so that it adds each length's geometric probability, expected count, and chi-square contribution. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -698,11 +748,11 @@ sp500_seq |>
 
 ###
 
-Two cells drive almost the entire discrepancy against independent daily returns: too many 4-day waits (`194` observed vs `160.8` expected, contributing `6.87`) and far too few long losing streaks of 7+ days (`17` observed vs `31.0` expected, contributing `6.30`).
+Two cells drive most of the gap, with too many 4-day waits and too few streaks of 7 or more days. Those two cells contribute 6.87 and 6.30.
 
 ### Exercise 6
 
-Sum those seven cell contributions in `sp500_seq` to compute $X^2$, $df = 7 - 1 = 6$, and the chi-square p-value. Render.
+Replace the code in that chunk so that it sums those contributions into the chi-square statistic, with its degrees of freedom and p-value. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -710,7 +760,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: chi-square-tests-for-one-way-and-two-way-tables-6
 #| echo: false
 learnr2::question(
-  "Sum those seven cell contributions in sp500_seq to compute X^2, df = 7 - 1 = 6, and the chi-square p-value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it sums those contributions into the chi-square statistic, with its degrees of freedom and p-value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -737,11 +787,11 @@ sp500_seq |>
 
 ###
 
-With $X^2 = 15.2$ on $df = 6$ ($p = 0.0188 < 0.05$), we reject the geometric null model: S&P 500 trading days from 1990 to 2011 were not independent Bernoulli trials with constant Up probability, as multi-day sell-offs reversed slightly more often before reaching a seventh straight loss.
+The chi-square statistic is 15.2 on 6 degrees of freedom, with a p-value of 0.0188, so we reject the geometric model. Trading days from 1990 to 2011 did not behave like independent trials with a constant chance of an up day.
 
 ### Exercise 7
 
-Examine Section 3.4's two-way table experiment in `gsearch`, where 10,000 Google queries were randomized to `current` (`5,000`), `test 1` (`2,500`), or `test 2` (`2,500`) and tracked for whether the user was satisfied (`"no new search"`) or tried again (`"new search"`). Replace the code in that chunk so that it counts `outcome` and `type` in `gsearch` and reshapes `type` across the columns to reproduce Table 3.16. Render.
+Turn to `gsearch`, an experiment that randomly assigned 10,000 Google searches to three algorithms and recorded whether the user searched again. Replace the code in that chunk so that it shows a table of `outcome` by `type`. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -749,7 +799,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: chi-square-tests-for-one-way-and-two-way-tables-7
 #| echo: false
 learnr2::question(
-  "Examine Section 3.4's two-way table experiment in gsearch, where 10,000 Google queries were randomized to current (5,000), test 1 (2,500), or test 2 (2,500) and tracked for whether the user was satisfied (\"no new search\") or tried again (\"new search\"). Replace the code in that chunk so that it counts outcome and type in gsearch and reshapes type across the columns to reproduce Table 3.16. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Turn to gsearch, an experiment that randomly assigned 10,000 Google searches to three algorithms and recorded whether the user searched again. Replace the code in that chunk so that it shows a table of outcome by type. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -767,11 +817,11 @@ gsearch |>
 
 ###
 
-Unlike a one-way table that bins a single variable against external benchmark proportions, a *two-way table* cross-tabulates two categorical variables to test whether `outcome` and `type` are independent.
+A *two-way table* cross-tabulates two categorical variables. A chi-square test on it asks whether `outcome` and `type` are independent.
 
 ### Exercise 8
 
-Compute total queries `n`, `"no new search"` count, and satisfaction rate `prop_satisfied` for each `type` in `gsearch`. Render.
+Replace the code in that chunk so that it shows, for each `type`, the number of searches, the number with no new search, and that proportion. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -779,7 +829,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: chi-square-tests-for-one-way-and-two-way-tables-8
 #| echo: false
 learnr2::question(
-  "Compute total queries n, \"no new search\" count, and satisfaction rate prop_satisfied for each type in gsearch. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it shows, for each type, the number of searches, the number with no new search, and that proportion. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -801,11 +851,11 @@ gsearch |>
 
 ###
 
-Algorithm `test 2` achieved a 72.7% satisfaction rate (`1,818 / 2,500`) compared with 70.2% (`3,511 / 5,000`) for `current` and 70.0% (`1,749 / 2,500`) for `test 1`, against an overall satisfaction rate of 70.78% (`7,078 / 10,000`).
+The `test 2` algorithm satisfied 72.7% of users, compared with 70.2% for `current` and 70.0% for `test 1`.
 
 ### Exercise 9
 
-Compute the two-way expected counts $(\text{row total} \times \text{column total}) / \text{table total}$ for all 6 cells of `gsearch`, sum $(O - E)^2 / E$ to find $X^2$, and evaluate the upper-tail p-value on $df = (R - 1)(C - 1) = (2 - 1)(3 - 1) = 2$ degrees of freedom. Render.
+Replace the code in that chunk so that it computes the expected count for each of the 6 cells, the chi-square statistic, its degrees of freedom, and its p-value. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -813,7 +863,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: chi-square-tests-for-one-way-and-two-way-tables-9
 #| echo: false
 learnr2::question(
-  "Compute the two-way expected counts (row total x column total) / table total for all 6 cells of gsearch, sum (O - E)^2 / E to find X^2, and evaluate the upper-tail p-value on df = (R - 1)(C - 1) = (2 - 1)(3 - 1) = 2 degrees of freedom. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it computes the expected count for each of the 6 cells, the chi-square statistic, its degrees of freedom, and its p-value. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -839,11 +889,11 @@ gsearch |>
 
 ###
 
-Every expected count is at least `730.5`, and $X^2 = 6.12$ on $df = 2$ yields $p = 0.0469 < 0.05$, providing statistically significant evidence that search satisfaction depends on the algorithm.
+The chi-square statistic is 6.12 on 2 degrees of freedom, with a p-value of 0.0469. That is significant evidence that user satisfaction depends on the algorithm.
 
 ### Exercise 10
 
-Inspect each cell's observed count, expected count, and squared contribution `(observed - expected)^2 / expected` in `gsearch` sorted from largest contribution to smallest. Render.
+Replace the code in that chunk so that it shows each cell's observed count, expected count, and chi-square contribution, from the largest contribution to the smallest. Render.
 
 In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 
@@ -851,7 +901,7 @@ In the R Terminal, run `show_file("analysis.qmd")`. CP/CR.
 #| label: chi-square-tests-for-one-way-and-two-way-tables-10
 #| echo: false
 learnr2::question(
-  "Inspect each cell's observed count, expected count, and squared contribution (observed - expected)^2 / expected in gsearch sorted from largest contribution to smallest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
+  "Replace the code in that chunk so that it shows each cell's observed count, expected count, and chi-square contribution, from the largest contribution to the smallest. Render. In the R Terminal, run show_file(\"analysis.qmd\"). CP/CR.",
   type = "reflection",
   show_text = FALSE
 )
@@ -876,11 +926,11 @@ gsearch |>
 
 ###
 
-`test 2` contributes `3.22 + 1.33 = 4.55` of the total `6.12` chi-square statistic (`682` repeat searches observed versus `730.5` expected), whereas `current` and `test 1` sit just slightly worse than the pooled average.
+The `test 2` cells contribute 4.55 of the total 6.12. Its users searched again less often than expected.
 
 ### Exercise 11
 
-Return to `sp500_seq` and plot a side-by-side bar chart comparing `Observed` and `Geometric Model` expected streak counts across waiting-time categories `"1"` through `"7+"`, matching Figure 3.11 of the chapter. Render.
+Turn back to `sp500_seq`. Replace the code in that chunk with a bar chart that compares the observed and geometric-model counts for each streak length, side by side. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -888,7 +938,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: chi-square-tests-for-one-way-and-two-way-tables-11
 #| echo: false
 learnr2::question(
-  "Return to sp500_seq and plot a side-by-side bar chart comparing Observed and Geometric Model expected streak counts across waiting-time categories \"1\" through \"7+\", matching Figure 3.11 of the chapter. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Turn back to sp500_seq. Replace the code in that chunk with a bar chart that compares the observed and geometric-model counts for each streak length, side by side. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -916,11 +966,11 @@ sp500_seq |>
 
 ###
 
-On the raw count scale, 1-day streaks (`1,532` vs `1,568`) tower over 7+ day streaks (`17` vs `31`), making it hard to judge visually why a 14-streak shortfall at `"7+"` contributes eight times more to $X^2$ (`6.30`) than a 36-streak shortfall at `"1"` (`0.84`).
+On the raw count scale, the 1-day bars tower over the rest. That makes it hard to see that the small 7+ cell contributes far more to the chi-square statistic than the 1-day cell.
 
 ### Exercise 12
 
-Improve the `sp500_seq` goodness-of-fit plot. Format the y-axis with commas, add clear axis and legend titles, a title, a subtitle stating the chi-square test result ($X^2 = 15.2$, $p = 0.019$) and the excess 4-day / scarce 7+-day pattern, and a source caption naming the 1990–2011 S&P 500 window and 2,948 streaks. Use a minimal theme. Render.
+Improve the plot. Add commas to the y-axis, a title, a subtitle that states the test result, a caption, and clear labels. Use a minimal theme. Render.
 
 Take a screenshot of the plot in your rendered page and paste it below.
 
@@ -928,7 +978,7 @@ Take a screenshot of the plot in your rendered page and paste it below.
 #| label: chi-square-tests-for-one-way-and-two-way-tables-12
 #| echo: false
 learnr2::question(
-  "Improve the sp500_seq goodness-of-fit plot. Format the y-axis with commas, add clear axis and legend titles, a title, a subtitle stating the chi-square test result (X^2 = 15.2, p = 0.019) and the excess 4-day / scarce 7+-day pattern, and a source caption naming the 1990–2011 S&P 500 window and 2,948 streaks. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
+  "Improve the plot. Add commas to the y-axis, a title, a subtitle that states the test result, a caption, and clear labels. Use a minimal theme. Render. Take a screenshot of the plot in your rendered page and paste it below.",
   type = "reflection",
   allow_image = TRUE,
   allow_text = FALSE,
@@ -966,13 +1016,38 @@ sp500_seq |>
 
 ###
 
-Rejecting the geometric distribution shows that daily stock directions are not strictly memoryless, though transaction costs and shifting volatility still make turning subtle return dependence into reliable profit far harder than detecting it statistically.
+Rejecting the geometric model shows that daily stock moves are not quite memoryless. Turning that small dependence into reliable profit is far harder than detecting it.
+
+### Exercise 13
+
+Describe what this graphic shows.
+
+```{r}
+#| label: chi-square-tests-for-one-way-and-two-way-tables-13
+#| echo: false
+learnr2::question(
+  "Describe what this graphic shows.",
+  type = "reflection",
+  allow_audio = TRUE,
+  allow_text = FALSE,
+  max_seconds = 45,
+  show_text = FALSE
+)
+```
+
+###
+
+The graphic compares the observed number of S&P 500 streaks of each length with the counts the geometric model expects. They match closely, but there are more 4-day and fewer 7+ day streaks than expected, and the chi-square test rejects the model with a p-value of 0.019.
+
+###
+
+A *goodness-of-fit* test like this one compares observed counts with the counts that a model predicts.
 
 ## Summary
 
-This tutorial covered Chapter 3: Inference for Categorical Data from [*Introductory Statistics with Randomization and Simulation*](https://www.openintro.org/book/isrs/) (1st edition) by David M Diez, Christopher D Barr, and Mine Çetinkaya-Rundel. You have learned how to check the success-failure condition, construct confidence intervals and Z-tests for one and two proportions, plan study sample sizes for a target margin of error, and evaluate one-way and two-way frequency tables with chi-square tests.
+This tutorial covered Chapter 3: Inference for Categorical Data from [*Introductory Statistics with Randomization and Simulation*](https://www.openintro.org/book/isrs/) (1st edition) by David M Diez, Christopher D Barr, and Mine Çetinkaya-Rundel. You have learned to build confidence intervals and tests for one and two proportions, and to use chi-square tests on tables of counts.
 
-For the epidemiological case-control study behind `cancer_in_dogs`, read Hayes et al.'s 1991 report "[Case-Control Study of Canine Malignant Lymphoma](https://doi.org/10.1093/jnci/83.17.1226)" in the *Journal of the National Cancer Institute*. For survey-wording experiments like `healthcare_law_survey`, explore the [Pew Research Center Methods](https://www.pewresearch.org/methods/) archive on questionnaire design.
+For the study behind `cancer_in_dogs`, read Hayes et al.'s 1991 report "[Case-Control Study of Canine Malignant Lymphoma](https://doi.org/10.1093/jnci/83.17.1226)." For more survey-wording experiments like `healthcare_law_survey`, see the [Pew Research Center Methods](https://www.pewresearch.org/methods/) archive.
 
 Many sentences in this tutorial come from the chapter, used under the book's [CC BY-SA 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/).
 
@@ -998,7 +1073,7 @@ Your answer should look like `https://github.com/your-github-username/inference-
 
 ###
 
-Your completed report spans sample-size curves for single proportions and a chi-square goodness-of-fit test on 22 years of S&P 500 trading streaks.
+A one-way table compares counts with fixed benchmarks, while a two-way table tests whether two variables are independent.
 
 ### Exercise 2
 
@@ -1026,7 +1101,7 @@ Your answer should look like `https://your-github-username.github.io/inference-c
 
 ###
 
-Normal Z-methods handle single proportions and two-group differences cleanly, while chi-square tests generalize categorical inference to multi-bin distributions and two-way contingency tables.
+Z tests handle one or two proportions, while chi-square tests extend categorical inference to many categories and to two-way tables.
 
 ## Your Answers
 
