@@ -101,6 +101,12 @@ the book’s license and are not included.
 6.  `multiple-logistic-regression` — Chapter 6: Multiple and Logistic
     Regression (`mariokart`, `email`)
 
+- **Voice questions:** every tutorial has three
+  (`allow_audio = TRUE, allow_text = FALSE, max_seconds = 45`), usually
+  one after each topic’s finished plot and one on a recent knowledge
+  drop. The Introduction tells students to open the tutorial in Chrome
+  or Edge.
+
 ## Departures from the guide
 
 None.
